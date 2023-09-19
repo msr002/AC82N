@@ -1,0 +1,121 @@
+<?xml version='2.0' encoding='UTF-8'?>
+<Resbuilder>
+        <Items>
+                <LanguageList>
+                        <language_name LANG="Chinese_Simplified">简体中文</language_name>
+                        <language_name LANG="Chinese_Traditional">繁体中文</language_name>
+                        <language_name LANG="Japanese">日语</language_name>
+                        <language_name LANG="Korean">韩语</language_name>
+                        <language_name LANG="English">英语</language_name>
+                        <language_name LANG="French">法语</language_name>
+                        <language_name LANG="German">德语</language_name>
+                        <language_name LANG="Italian">意大利语</language_name>
+                        <language_name LANG="Dutch">荷兰语</language_name>
+                        <language_name LANG="Portuguese">葡萄牙语</language_name>
+                        <language_name LANG="Spanish">西班牙语</language_name>
+                        <language_name LANG="Swedish">瑞典语</language_name>
+                        <language_name LANG="Czech">捷克语</language_name>
+                        <language_name LANG="Danish">丹麦语</language_name>
+                        <language_name LANG="Polish">波兰语</language_name>
+                        <language_name LANG="Russian">俄国语</language_name>
+                        <language_name LANG="Turkey">土耳其语</language_name>
+                        <language_name LANG="Hebrew">希伯来语</language_name>
+                        <language_name LANG="Thai">泰语</language_name>
+                        <language_name LANG="Hungarian">匈牙利语</language_name>
+                        <language_name LANG="Romanian">罗马尼亚语</language_name>
+                        <language_name LANG="Arabic">阿拉伯语</language_name>
+                        <language_name LANG="Vietnam">越南语</language_name>
+                        <language_name LANG="Tibetan">藏语</language_name>
+                        <language_name LANG="Indic">印地语</language_name>
+                </LanguageList>
+                <Fonts>
+                        <font00 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="Cambria" lfOrientation="0" lfQuality="0" lfHeight="-32"/>
+                        <font01 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-32"/>
+                        <font02 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-32"/>
+                        <font03 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-32"/>
+                        <font04 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-32"/>
+                        <font05 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-32"/>
+                        <font06 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font07 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font08 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font09 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font10 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font11 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font12 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font13 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font14 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font15 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font16 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font17 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font18 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font19 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font20 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font21 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font22 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font23 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                        <font24 lfWidth="0" lfOutPrecision="0" lfWeight="400" lfClipPrecision="0" lfPitchAndFamily="2" lfEscapement="0" lfCharSet="134" lfItalic="0" lfUnderline="0" lfStrikeOut="0" lfFaceName="宋体" lfOrientation="0" lfQuality="0" lfHeight="-16"/>
+                </Fonts>
+                <endian>LITTLEENDIAN</endian>
+                <paneltype>TFTPANEL</paneltype>
+                <picture_path>NULL</picture_path>
+                <excel_path>../../../UITools/多国语言_watch.xls</excel_path>
+                <PageList>
+                        <Page id="0">
+                                <ColorList>
+                                        <Color>000000</Color>
+                                </ColorList>
+                                <PictureList/>
+                                <CellList/>
+                        </Page>
+                        <Page id="1">
+                                <ColorList>
+                                        <Color>D2EE45</Color>
+                                        <Color>AAAA7F</Color>
+                                        <Color>000000</Color>
+                                </ColorList>
+                                <PictureList>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_9.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_PR.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_spo2.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_00.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_04.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_1.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_03.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_4.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_01.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_5.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_7.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_6.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_01.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_3.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_oximeter.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_8.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_03.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_04.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_2.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_02.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_0.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_pi.bmp</Picture>
+                                        <Picture fmt="RGB565">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_02.bmp</Picture>
+                                </PictureList>
+                                <CellList/>
+                        </Page>
+                </PageList>
+                <language>0x00000001</language>
+                <bmp_transparent_color>0x00FFFFFF</bmp_transparent_color>
+                <png_background_color>0x00000000</png_background_color>
+                <chip_type/>
+                <spec_color_list>NULL</spec_color_list>
+                <png2jpg_list>NULL</png2jpg_list>
+                <res>result</res>
+                <resfilename>result.bin</resfilename>
+                <headerfilename>result.h</headerfilename>
+                <image_compress_method>quicklz</image_compress_method>
+                <string_compress_method>rle</string_compress_method>
+                <palette_type>rgb</palette_type>
+                <percent>100%</percent>
+                <excel_crc/>
+                <excel_row/>
+                <rotate>0</rotate>
+        </Items>
+</Resbuilder>

@@ -1,0 +1,9 @@
+[Project]
+projectfilename=BT_Watch_mini.json
+projectresbuilder=false
+projectbatscript=copy_file.bat
+projectrotate=0
+projectid=0
+
+[Version]
+versionid=W002
