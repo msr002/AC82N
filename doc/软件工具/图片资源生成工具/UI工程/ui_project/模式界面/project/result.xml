@@ -1,0 +1,45 @@
+﻿<?xml version="2.0" encoding="UTF-8"?>
+<Resbuilder>
+    <PageList>
+        <Page id="0">
+            <ColorList>
+                <Color id="0">000000</Color>
+            </ColorList>
+            <PictureList/>
+            <CellList/>
+        </Page>
+        <Page id="1">
+            <ColorList>
+                <Color id="0">D2EE45</Color>
+                <Color id="1">AAAA7F</Color>
+                <Color id="2">000000</Color>
+            </ColorList>
+            <PictureList>
+                <Picture id="1">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_00.bmp</Picture>
+                <Picture id="2">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_01.bmp</Picture>
+                <Picture id="3">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_02.bmp</Picture>
+                <Picture id="4">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_03.bmp</Picture>
+                <Picture id="5">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\bg_04.bmp</Picture>
+                <Picture id="6">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_01.bmp</Picture>
+                <Picture id="7">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_02.bmp</Picture>
+                <Picture id="8">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_03.bmp</Picture>
+                <Picture id="9">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\icon_cell_04.bmp</Picture>
+                <Picture id="10">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_0.bmp</Picture>
+                <Picture id="11">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_1.bmp</Picture>
+                <Picture id="12">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_2.bmp</Picture>
+                <Picture id="13">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_3.bmp</Picture>
+                <Picture id="14">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_4.bmp</Picture>
+                <Picture id="15">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_5.bmp</Picture>
+                <Picture id="16">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_6.bmp</Picture>
+                <Picture id="17">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_7.bmp</Picture>
+                <Picture id="18">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_8.bmp</Picture>
+                <Picture id="19">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_9.bmp</Picture>
+                <Picture id="20">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_oximeter.bmp</Picture>
+                <Picture id="21">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_pi.bmp</Picture>
+                <Picture id="22">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_PR.bmp</Picture>
+                <Picture id="23">F:\svn_checkout\cd09\tools\图片资源生成工具\UI工程\ui_project\模式界面\project\config\oximeter\text_spo2.bmp</Picture>
+            </PictureList>
+            <CellList/>
+        </Page>
+    </PageList>
+</Resbuilder>

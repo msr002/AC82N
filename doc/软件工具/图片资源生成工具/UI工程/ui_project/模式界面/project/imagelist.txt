@@ -1,0 +1,46 @@
+bg_03.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/bg_03.bmpbaskslash equal zero else
+config/oximeter/bg_03.bmp
+bg_04.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/bg_04.bmpbaskslash equal zero else
+config/oximeter/bg_04.bmp
+text_0.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_0.bmpbaskslash equal zero else
+config/oximeter/text_0.bmp
+text_1.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_1.bmpbaskslash equal zero else
+config/oximeter/text_1.bmp
+text_2.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_2.bmpbaskslash equal zero else
+config/oximeter/text_2.bmp
+bg_02.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/bg_02.bmpbaskslash equal zero else
+config/oximeter/bg_02.bmp
+bg_01.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/bg_01.bmpbaskslash equal zero else
+config/oximeter/bg_01.bmp
+bg_00.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/bg_00.bmpbaskslash equal zero else
+config/oximeter/bg_00.bmp
+text_3.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_3.bmpbaskslash equal zero else
+config/oximeter/text_3.bmp
+text_4.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_4.bmpbaskslash equal zero else
+config/oximeter/text_4.bmp
+text_5.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_5.bmpbaskslash equal zero else
+config/oximeter/text_5.bmp
+text_6.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_6.bmpbaskslash equal zero else
+config/oximeter/text_6.bmp
+text_7.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_7.bmpbaskslash equal zero else
+config/oximeter/text_7.bmp
+text_8.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_8.bmpbaskslash equal zero else
+config/oximeter/text_8.bmp
+text_9.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_9.bmpbaskslash equal zero else
+config/oximeter/text_9.bmp
+text_oximeter.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_oximeter.bmpbaskslash equal zero else
+config/oximeter/text_oximeter.bmp
+text_spo2.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_spo2.bmpbaskslash equal zero else
+config/oximeter/text_spo2.bmp
+text_PR.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_PR.bmpbaskslash equal zero else
+config/oximeter/text_PR.bmp
+icon_cell_01.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/icon_cell_01.bmpbaskslash equal zero else
+config/oximeter/icon_cell_01.bmp
+icon_cell_02.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/icon_cell_02.bmpbaskslash equal zero else
+config/oximeter/icon_cell_02.bmp
+icon_cell_03.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/icon_cell_03.bmpbaskslash equal zero else
+config/oximeter/icon_cell_03.bmp
+icon_cell_04.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/icon_cell_04.bmpbaskslash equal zero else
+config/oximeter/icon_cell_04.bmp
+text_pi.bmp|F:/svn_checkout/cd09/tools/图片资源生成工具/UI工程/ui_project/模式界面/project/config/oximeter/text_pi.bmpbaskslash equal zero else
+config/oximeter/text_pi.bmp
