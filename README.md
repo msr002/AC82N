@@ -1,37 +1,30 @@
-# AC82N
+# AC82N_GP_MCU
 
-#### 介绍
-AC82N                    
+快速开始
+------------
 
-#### 软件架构
-软件架构说明
+欢迎使用杰理AC82N系列通用MCU开源项目，在开始进入项目之前，请详细阅读以下芯片介绍获得对AC82N系列通用MCU芯片大概认识，SDK固件包不含开发文档，进行开发之前详细阅读SDK开发文档:[https://doc.zh-jieli.com/AC82/zh-cn/master/index.html](https://doc.zh-jieli.com/AC82/zh-cn/master/index.html)，为用户提供完善的开发例程，帮助开发者快速顺利地使用AC82N系列通用MCU芯片进行方案开发。                  
 
+通用MCU项目介绍
+-------------------
+通用MCU系列 SoC 芯片支持以下功能：
 
-#### 安装教程
+- 支持高精度HADC，有效精度最高可达19bit
+- 支持高速SARADC，速度可达1Msps
+- 超低功耗处理器
+- 支持低功耗RTC，闹钟和唤醒
+- 可被广泛应用于测量类、控制类、智能类产品和其他低功耗领域中。 
+- 提供HADC、SARADC、IIC、SPI、MCPWM、UART、USB、触摸按键等丰富的外设接口
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+硬件环境
+-------------
+* 开发评估板 ：开发板申请入口[链接](https://shop321455197.taobao.com/?spm=a230r.7195193.1997079397.2.2a6d391d3n5udo)
 
-#### 使用说明
+* 生产烧写工具 : 为量产和裸片烧写而设计, 申请入口 [链接](https://item.taobao.com/item.htm?spm=a1z10.1-c-s.w4004-22883854875.8.504d246bXKwyeH&id=620941819219) 
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+免责声明
+------------
 
-#### 参与贡献
+* AC82N_SDK 支持AC82N 系列芯片开发.
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
-
-
-#### 特技
-
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+* AC82N 系列芯片支持了通用MCU 常见应用，可以作为开发，评估，样品，甚至量产使用，对应SDK 版本见Release
