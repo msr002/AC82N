@@ -1,12 +1,9 @@
 # AC82N_GP_MCU
 
-钉钉群号：42090002468
-----------------------
-
 快速开始
 ------------
 
-欢迎使用杰理AC82N系列通用MCU开源项目，在开始进入项目之前，请详细阅读以下芯片介绍获得对AC82N系列通用MCU芯片大概认识，SDK固件包不含开发文档，进行开发之前详细阅读SDK开发文档:[https://doc.zh-jieli.com/AC82/zh-cn/master/index.html](https://doc.zh-jieli.com/AC82/zh-cn/master/index.html)，为用户提供完善的开发例程，帮助开发者快速顺利地使用AC82N系列通用MCU芯片进行方案开发。                  
+欢迎使用杰理AC82N系列通用MCU开源项目，在开始进入项目之前，请详细阅读以下芯片介绍获得对AC82N系列通用MCU芯片大概认识，SDK固件包不含开发文档，进行开发之前详细阅读SDK开发文档:[https://doc.zh-jieli.com/AC82/zh-cn/master/index.html](https://doc.zh-jieli.com/AC82/zh-cn/master/index.html)，为用户提供完善的开发例程，帮助开发者快速顺利地使用AC82N系列通用MCU芯片进行方案开发。如需加入技术交流社区，请搜索钉钉群号：42090002468。
 
 通用MCU项目介绍
 -------------------
