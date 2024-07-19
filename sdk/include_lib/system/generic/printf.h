@@ -22,10 +22,10 @@ int vprintf(const char *fmt, __builtin_va_list va);
 int vsnprintf(char *, unsigned long, const char *, __builtin_va_list);
 int snprintf(char *buf, unsigned long size, const char *fmt, ...);
 int print(char **out, char *end, const char *format, va_list args);
-//int snprintf(char *, unsigned long, const char *, ...);
+int flt(char **str, char *end, double num, int size, int precision, char fmt, int flags);
 
 int sscanf(const char *buf, const char *fmt, ...);   //BUG: 多个参数? 最后又空格?
 
-//int perror(const char *fmt, ...);
+// int perror(const char *fmt, ...);
 
 #endif

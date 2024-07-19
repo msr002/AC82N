@@ -1,11 +1,18 @@
-/* #define LOG_TAG_CONST   GPIO */
-#define LOG_TAG         "[gpio]"
+#define LOG_TAG_CONST   GPIO
+#define LOG_TAG         "[gpio_f]"
 #include "debug.h"
 #include "gpio.h"
 
+const static u16 gptimer_pwm_fix_io_table[] = {
+    IO_PORTD_08,
+    IO_PORTD_09,
+    IO_PORTD_10,
+    IO_PORTD_11,
+};
 
 /***************************port peripheral code****************************/
 // pin:只能带入1个io
+__attribute__((always_inline_when_const_args))
 int gpio_set_function(enum gpio_port port, u32 pin, enum gpio_function fn)
 {
     /*{{{*/
@@ -14,6 +21,9 @@ int gpio_set_function(enum gpio_port port, u32 pin, enum gpio_function fn)
         return -1;//err
     }
     ASSERT(!(pin & (pin - 1)), "%s():Parameter pin error!It must be one io!", __func__);
+    if (gpio_hw_port_pin_judge(port, pin) < 0) {
+        return -1;
+    }
     char cnt = -1;
     u32 pin_temp = pin;
     while (pin_temp) {
@@ -184,16 +194,32 @@ int gpio_set_function(enum gpio_port port, u32 pin, enum gpio_function fn)
         break;
 
     case PORT_FUNC_TIMER0_PWM:
-        gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP4_TIMER0_PWM);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[0]) {
+            gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP4_TIMER0_PWM);
+        } else {
+            JL_IOMC->IOMC0 |= BIT(24);
+        }
         break;
     case PORT_FUNC_TIMER1_PWM:
-        gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP5_TIMER1_PWM);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[1]) {
+            gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP5_TIMER1_PWM);
+        } else {
+            JL_IOMC->IOMC0 |= BIT(25);
+        }
         break;
     case PORT_FUNC_TIMER2_PWM:
-        gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP6_TIMER2_PWM);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[2]) {
+            gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP6_TIMER2_PWM);
+        } else {
+            JL_IOMC->IOMC0 |= BIT(26);
+        }
         break;
     case PORT_FUNC_TIMER3_PWM:
-        gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP7_TIMER3_PWM);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[3]) {
+            gpio_mux_out(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP7_TIMER3_PWM);
+        } else {
+            JL_IOMC->IOMC0 |= BIT(27);
+        }
         break;
     case PORT_FUNC_TIMER0_CAPTURE:
         gpio_mux_in(port * IO_GROUP_NUM + cnt, GPIO_INPUT_ICH1_TIMER0_CAP);
@@ -207,7 +233,10 @@ int gpio_set_function(enum gpio_port port, u32 pin, enum gpio_function fn)
     case PORT_FUNC_TIMER3_CAPTURE:
         gpio_mux_in(port * IO_GROUP_NUM + cnt, GPIO_INPUT_ICH7_TIMER3_CAP);
         break;
-    case PORT_FUNC_IRFLT:
+    case PORT_FUNC_IRFLT_0:
+    case PORT_FUNC_IRFLT_1:
+    case PORT_FUNC_IRFLT_2:
+    case PORT_FUNC_IRFLT_3:
         gpio_mux_in(port * IO_GROUP_NUM + cnt, GPIO_INPUT_ICH2_IRFLT);
         break;
     /* case PORT_FUNC_CLK_PIN: */
@@ -257,6 +286,7 @@ int gpio_set_function(enum gpio_port port, u32 pin, enum gpio_function fn)
     return 0;
 }
 // pin:只能带入1个io
+__attribute__((always_inline_when_const_args))
 int gpio_disable_function(enum gpio_port port, u32 pin, enum gpio_function fn)
 {
     if (!pin) {
@@ -264,6 +294,9 @@ int gpio_disable_function(enum gpio_port port, u32 pin, enum gpio_function fn)
         return -1;//err
     }
     ASSERT(!(pin & (pin - 1)), "%s():Parameter pin error!It must be one io!", __func__);
+    if (gpio_hw_port_pin_judge(port, pin) < 0) {
+        return -1;
+    }
     char cnt = -1;
     u32 pin_temp = pin;
     while (pin_temp) {
@@ -407,16 +440,28 @@ int gpio_disable_function(enum gpio_port port, u32 pin, enum gpio_function fn)
         break;
 
     case PORT_FUNC_TIMER0_PWM:
-        gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP4_TIMER0_PWM);
+        JL_IOMC->IOMC0 &= ~BIT(24);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[0]) {
+            gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP4_TIMER0_PWM);
+        }
         break;
     case PORT_FUNC_TIMER1_PWM:
-        gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP5_TIMER1_PWM);
+        JL_IOMC->IOMC0 &= ~BIT(25);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[1]) {
+            gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP5_TIMER1_PWM);
+        }
         break;
     case PORT_FUNC_TIMER2_PWM:
-        gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP6_TIMER2_PWM);
+        JL_IOMC->IOMC0 &= ~BIT(26);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[2]) {
+            gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP6_TIMER2_PWM);
+        }
         break;
     case PORT_FUNC_TIMER3_PWM:
-        gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP7_TIMER3_PWM);
+        JL_IOMC->IOMC0 &= ~BIT(27);
+        if (port * IO_GROUP_NUM + cnt != gptimer_pwm_fix_io_table[3]) {
+            gpio_mux_out_close(port * IO_GROUP_NUM + cnt, GPIO_OUT_COMP7_TIMER3_PWM);
+        }
         break;
     case PORT_FUNC_TIMER0_CAPTURE:
         gpio_mux_in_close(GPIO_INPUT_ICH1_TIMER0_CAP);
@@ -430,7 +475,10 @@ int gpio_disable_function(enum gpio_port port, u32 pin, enum gpio_function fn)
     case PORT_FUNC_TIMER3_CAPTURE:
         gpio_mux_in_close(GPIO_INPUT_ICH7_TIMER3_CAP);
         break;
-    case PORT_FUNC_IRFLT:
+    case PORT_FUNC_IRFLT_0:
+    case PORT_FUNC_IRFLT_1:
+    case PORT_FUNC_IRFLT_2:
+    case PORT_FUNC_IRFLT_3:
         gpio_mux_in_close(GPIO_INPUT_ICH2_IRFLT);
         break;
     /* case PORT_FUNC_CLK_PIN: */

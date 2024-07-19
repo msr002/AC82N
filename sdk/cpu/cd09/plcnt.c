@@ -68,7 +68,6 @@ void plcnt_uninit()
     JL_PCNT->CON = 0;
 }
 
-extern void delay(volatile u32 t);
 u32 get_plcnt_value(u8 ch)
 {
     if (!__this) {

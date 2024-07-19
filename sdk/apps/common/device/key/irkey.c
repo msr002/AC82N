@@ -1,7 +1,8 @@
 #include "key_driver.h"
 #include "system/includes.h"
-#include "asm/irflt_decoder.h"
+#include "ir_decoder.h"
 #include "app_config.h"
+#include "irkey.h"
 
 #if ((defined TCFG_IRKEY_ENABLE) && (TCFG_IRKEY_ENABLE))
 
@@ -53,8 +54,8 @@ u8 ir_get_key_value(void)
 {
     u8 tkey;
     u8 key_value = 0xff;
-    tkey = irflt_get_command_value();
-    if (tkey == 0) {
+    tkey = ir_decoder_get_command_value();
+    if (tkey == 0xff) {
         return NO_KEY;
     }
     for (u8 i = 0; i < ARRAY_SIZE(IRTabFF00); i++) {
@@ -77,7 +78,18 @@ u8 ir_get_key_value(void)
 /*----------------------------------------------------------------------------*/
 int irkey_init(void)
 {
-    irflt_init(TCFG_IRKEY_PORT);
+    const struct gptimer_config ir_decode_config = {
+        .capture.filter = 0,//38000,
+        .capture.max_period = 110 * 1000, //110ms
+        .capture.port = TCFG_IRKEY_PORT / 16,
+        .capture.pin = BIT(TCFG_IRKEY_PORT % 16),
+        .irq_cb = NULL,
+        .irq_priority = 3,
+        //根据红外模块的 idle 电平状态，选择边沿触发方式
+        .mode = GPTIMER_MODE_CAPTURE_EDGE_FALL,
+        /* .mode = GPTIMER_MODE_CAPTURE_EDGE_RISE, */
+    };
+    ir_decoder_init(&ir_decode_config);
     return 0;
 }
 

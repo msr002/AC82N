@@ -2,6 +2,7 @@
 #include "system/includes.h"
 #include "app_config.h"
 #include "gpadc_api.h"
+#include "adkey.h"
 
 #if ((defined TCFG_ADKEY_ENABLE) && (TCFG_ADKEY_ENABLE))
 

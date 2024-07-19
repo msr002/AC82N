@@ -3,7 +3,7 @@
 
 #include "system/includes.h"
 #include "ioctl_cmds.h"
-#include "asm/spi.h"
+#include "spi.h"
 #include "printf.h"
 #include "gpio.h"
 #include "malloc.h"
@@ -101,6 +101,7 @@ struct norflash_dev_platform_data {
     u32 size;               //分区大小，若只有1个分区，则这个参数可以忽略
 };
 
+#if 0 //使用device驱动访问flash,不用下面接口
 int ext_norflash_init(const char *name, struct norflash_dev_platform_data *pdata);
 
 int ext_norflash_open(const char *name);
@@ -112,6 +113,7 @@ int ext_norflash_read(const char *name, void *buf, u32 len, u32 offset);
 int ext_norflash_write(const char *name, void *buf, u32 len, u32 offset);
 
 int ext_norflash_ioctl(const char *name, u32 cmd, u32 arg);
+#endif
 
 #endif
 

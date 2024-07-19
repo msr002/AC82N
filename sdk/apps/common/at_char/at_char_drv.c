@@ -13,8 +13,9 @@
 #include "system/includes.h"
 #include "malloc.h"
 
+#define LOG_TAG_CONST   AT_CHAR
+#define LOG_TAG	        "[AT_CHAR]"
 #include "debug.h"
-#define LOG_TAG	"[AT_CHAR]"
 
 struct at_char_info {
     char *at_char_send_buf; //发送数据buf
@@ -58,7 +59,6 @@ const char *const at_spec_char_table[] = {
     SPEC_CHAR_QUESTION_SIGN, SPEC_CHAR_ENTER_SIGN,        SPEC_CHAR_COMMA_SIGN,
 };
 
-extern u8 update_body_info(const char *info);
 __attribute__((weak))
 u8 update_body_info(const char *info)
 {

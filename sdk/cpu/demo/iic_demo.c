@@ -1,6 +1,7 @@
 #include "asm/clock.h"
 #include "asm/wdt.h"
 
+#define LOG_TAG_CONST       IIC
 #define LOG_TAG             "[iic_demo]"
 #include "debug.h"
 
@@ -50,7 +51,7 @@ void iic_master_polling_test()
         eeprom_rbuf[i] = 0;
     }
     eeprom_ret_len = i2c_master_read_nbytes_from_device_reg(IIC_MASTER_INDEX, eeprom_dev_addr, &eeprom_reg_addr, 1, eeprom_rbuf, 31);
-    log_info("%s", eeprom_rbuf);
+    log_info("%s,len:%d", eeprom_rbuf, eeprom_ret_len);
     memset(eeprom_rbuf, 0, 32);
     mdelay(20);
     eeprom_ret_len = 0;
@@ -67,7 +68,7 @@ void iic_master_polling_test()
         eeprom_ret_len = i2c_master_read_nbytes_from_device_reg(IIC_MASTER_INDEX, eeprom_dev_addr, &eeprom_reg_addr, 1, eeprom_rbuf, 31);
     }
     puts("<<<< read out\n");
-    iic_init_state = iic_uninit(IIC_MASTER_INDEX);
+    iic_init_state = iic_deinit(IIC_MASTER_INDEX);
     if (iic_init_state == IIC_OK) {
         log_info("iic%d master uninit ok", IIC_MASTER_INDEX);
     } else {
@@ -141,6 +142,7 @@ void hw_iic_slave_polling_test()
         .config.io_mode = PORT_INPUT_PULLUP_10K,//上拉或浮空
         .config.hdrive = PORT_DRIVE_STRENGT_2p4mA,   //enum GPIO_HDRIVE 0:2.4MA, 1:8MA, 2:26.4MA, 3:40MA
         .config.ie_en = 0,
+        .config.irq_priority = 3,
         .config.io_filter = 1,
         .slave_addr = 0x68,
         .iic_slave_irq_callback = NULL,
@@ -162,6 +164,7 @@ void hw_iic_slave_polling_test()
     }
     while (1) {
         wdt_clear();
+        mdelay(1000);
     }
 #endif
 

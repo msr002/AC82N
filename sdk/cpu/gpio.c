@@ -1,7 +1,7 @@
 #include "gpio.h"
 
-/* #define LOG_TAG_CONST   CLOCK */
-#define LOG_TAG         "[CLOCK]"
+/* #define LOG_TAG_CONST   GPIO */
+#define LOG_TAG         "[gpio]"
 #include "debug.h"
 
 
@@ -10,6 +10,9 @@ __attribute__((always_inline_when_const_args))
 AT(.gpio.text.cache.L2)
 int gpio_set_mode(enum gpio_port port, u32 pin, enum gpio_mode mode)
 {
+    if (gpio_hw_port_pin_judge(port, pin) < 0) {
+        return -1;
+    }
     switch (mode) {
     case PORT_OUTPUT_LOW:
         gpio_hw_write_port(port, pin, 0);//out 0
@@ -22,6 +25,7 @@ int gpio_set_mode(enum gpio_port port, u32 pin, enum gpio_mode mode)
     case PORT_INPUT_FLOATING:
         gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
         gpio_hw_set_die(port, pin, 1);
+        gpio_hw_set_dieh(port, pin, 1);
         gpio_hw_set_pull_up(port, pin, GPIO_PULLUP_DISABLE);
         gpio_hw_set_pull_down(port, pin, GPIO_PULLDOWN_DISABLE);
         break;
@@ -37,36 +41,42 @@ int gpio_set_mode(enum gpio_port port, u32 pin, enum gpio_mode mode)
         gpio_hw_set_pull_down(port, pin, GPIO_PULLDOWN_DISABLE);
         gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
         gpio_hw_set_die(port, pin, 1);
+        gpio_hw_set_dieh(port, pin, 1);
         break;
     case PORT_INPUT_PULLUP_100K:
         gpio_hw_set_pull_up(port, pin, GPIO_PULLUP_100K);
         gpio_hw_set_pull_down(port, pin, GPIO_PULLDOWN_DISABLE);
         gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
         gpio_hw_set_die(port, pin, 1);
+        gpio_hw_set_dieh(port, pin, 1);
         break;
     case PORT_INPUT_PULLUP_1M:
         gpio_hw_set_pull_up(port, pin, GPIO_PULLUP_1M);
         gpio_hw_set_pull_down(port, pin, GPIO_PULLDOWN_DISABLE);
         gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
         gpio_hw_set_die(port, pin, 1);
+        gpio_hw_set_dieh(port, pin, 1);
         break;
     case PORT_INPUT_PULLDOWN_10K:
         gpio_hw_set_pull_up(port, pin, GPIO_PULLUP_DISABLE);
         gpio_hw_set_pull_down(port, pin, GPIO_PULLDOWN_10K);
         gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
         gpio_hw_set_die(port, pin, 1);
+        gpio_hw_set_dieh(port, pin, 1);
         break;
     case PORT_INPUT_PULLDOWN_100K:
         gpio_hw_set_pull_up(port, pin, GPIO_PULLUP_DISABLE);
         gpio_hw_set_pull_down(port, pin, GPIO_PULLDOWN_100K);
         gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
         gpio_hw_set_die(port, pin, 1);
+        gpio_hw_set_dieh(port, pin, 1);
         break;
     case PORT_INPUT_PULLDOWN_1M:
         gpio_hw_set_pull_up(port, pin, GPIO_PULLUP_DISABLE);
         gpio_hw_set_pull_down(port, pin, GPIO_PULLDOWN_1M);
         gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
         gpio_hw_set_die(port, pin, 1);
+        gpio_hw_set_dieh(port, pin, 1);
         break;
     default:
         log_error("%s(), param:mode error!", __func__);
@@ -82,8 +92,13 @@ int gpio_init(enum gpio_port port, const struct gpio_config *config)
     gpio_hw_set_drive_strength(port, config->pin, config->hd);
     return 0;
 }
+
+__attribute__((always_inline_when_const_args))
 int gpio_deinit(enum gpio_port port, u32 pin)
 {
+    if (gpio_hw_port_pin_judge(port, pin) < 0) {
+        return -1;
+    }
     gpio_hw_set_direction(port, pin, 1);//0:out, 1:in
     gpio_hw_set_die(port, pin, 0);
     gpio_hw_set_dieh(port, pin, 0);
@@ -93,11 +108,14 @@ int gpio_deinit(enum gpio_port port, u32 pin)
     gpio_hw_set_drive_strength(port, pin, PORT_DRIVE_STRENGT_2p4mA);
     return 0;
 }
+
+__attribute__((always_inline_when_const_args))
 int gpio_keep_mode_at_sleep(enum gpio_port port, u32 pin)
 {
     gpio_hw_set_dieh(port, pin, 1);
     return 0;
 }
+
 enum gpio_mode gpio_get_mode(enum gpio_port port, u32 pin)
 {
     ASSERT(!(pin & (pin - 1)), "%s():Parameter pin error!It must be one io!", __func__);
@@ -231,6 +249,9 @@ int gpio_set_drive_strength(enum gpio_port port, u32 pin, enum gpio_drive_streng
 enum gpio_drive_strength  gpio_get_drive_strength(enum gpio_port port, u32 pin)
 {
     ASSERT(!(pin & (pin - 1)), "%s():Parameter pin error!It must be one io!", __func__);
+    if (gpio_hw_port_pin_judge(port, pin) < 0) {
+        return -1;
+    }
     u32 hd_value = gpio_hw_read_drive_strength(port, pin);//return hd1:高16位,  hd0:低16位
     u8 gpio_d_strength = 0;
     for (u8 i = 0; i < 16; i++) { //group num:16

@@ -46,6 +46,8 @@ enum vm_id {
     VM_AVDDR_REF,
 
     //user vm id
+    VM_OXIMETER_CFG_INFO,
+    VM_FOC_CFG_LVL,
 };
 
 /* --------------------------------------------------------------------------*/

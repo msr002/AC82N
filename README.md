@@ -20,7 +20,7 @@
 -------------
 * 开发评估板 ：开发板申请入口[链接](https://shop321455197.taobao.com/?spm=a230r.7195193.1997079397.2.2a6d391d3n5udo)
 
-* 生产烧写工具 : 为量产和裸片烧写而设计, 申请入口 [链接](https://item.taobao.com/item.htm?spm=a1z10.1-c-s.w4004-22883854875.8.504d246bXKwyeH&id=620941819219) 
+* 生产烧写工具 : 为量产和裸片烧写而设计, 申请入口 [链接](https://shop321455197.taobao.com/category-1535937872.htm?spm=a1z10.5-c-s.w4010-22878283454.12.b4225d315SlUhb&search=y&catName=%D0%BE%C6%AC#bd) 
 
 免责声明
 ------------

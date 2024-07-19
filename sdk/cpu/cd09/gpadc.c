@@ -11,7 +11,6 @@
 #include "asm/clock.h"
 #include "gpadc_api.h"
 #include "timer.h"
-/* #include "power_flow.h" */
 #include "asm/power_interface.h"
 #include "jiffies.h"
 #include "app_config.h"
@@ -20,29 +19,30 @@
 #include "asm/includes.h"
 #include "malloc.h"
 
+#define LOG_TAG_CONST   ADC
+#define LOG_TAG		    "[SARADC]"
 #include "debug.h"
-#define LOG_TAG		"[SARADC]"
 
 #define ADC_MAX_CH  				(10)  //cpu模式采集队列支持的最大通道数
-#define DMA_BUF_CH_UNIT				(5)   //单个dma_buf内存放单个通道数据组数
+#define DMA_BUF_CH_UNIT				(2)   //单个dma_buf内存放单个通道数据组数
 #define GET_DMA_CUR_USE_BUF_FLAG() 	((JL_ADC->DMA_CON0&BIT(13))>>13) //0:BUF0 1:BUF1
 #define ADC_CLK						(300000L) //非DMA单通道采集时使用的时钟 250K~12M
-#define ADC_DMA_CONTI_CLK			(10000000L) //DMA单通道采集时使用的时钟 250K~12M
+#define ADC_DMA_CONTI_CLK			(12000000L) //DMA单通道采集时使用的时钟 250K~12M
 #define SET_SENSE_GAIN(x)           SFR(JL_ADC->ANA_CON, 11, 2, x) //差分放大器增益 0:X1 1:X2 2:X4 3:X8
 
 //cpu模式adc采集队列信息结构体
 struct adc_info_t {
     u32 ch;
-    u16 adc_value;
-    u16 voltage;
+    s16 adc_value;
+    s16 voltage;
 };
 struct adc_info_t adc_queue[ADC_MAX_CH];
 
 //dma模式adc采集队列信息结构体
 struct adc_dma_info_t {
     u32 ch;
-    u16 adc_value;
-    u16 voltage;
+    s16 adc_value;
+    s16 voltage;
 };
 struct adc_dma_info_t adc_dma_queue[16];//dma_chl[0~15]
 
@@ -58,31 +58,26 @@ struct gpadc_info_t {
     u16 *dma_conti_buf;   //dma_conti_mode dma_buf
     void (*dma_irq_callback)(u16 *buf, u32 len);
 };
-static struct gpadc_info_t gpadc_info = {
-    .cur_ch = ADC_MAX_CH,
-    .dma_badr_buf = NULL,
-    .dma_conti_buf = NULL,
-    .dma_irq_callback = NULL,
-};
+static struct gpadc_info_t gpadc_info;
 #define __this (&gpadc_info)
 
 const u32 dma_ch_table[] = {
     AD_CH_PA0,  0xffff, 				  0xffff, 			 		AD_CH_PA1, 	   //chl0
-    AD_CH_PA8,  AD_DIFF_CH_SP_PA2_SN_PA3, 0xffff, 			 		AD_CH_PA9, 	   //chl1
-    AD_CH_PA4,  AD_DIFF_CH_SP_PA2_SN_PA4, 0xffff, 			 		AD_CH_PA5, 	   //chl2
-    AD_CH_PA12, AD_DIFF_CH_SP_PA2_SN_PA5, 0xffff, 			 		AD_CH_DP,  	   //chl3
-    AD_CH_PA2,  AD_DIFF_CH_SP_PA3_SN_PA2, 0xffff, 					AD_CH_PA3, 	   //chl4
+    AD_CH_PA8,  AD_DIFF_CH_SP_PA3_SN_PA2, 0xffff, 			 		AD_CH_PA9, 	   //chl1
+    AD_CH_PA4,  AD_DIFF_CH_SP_PA4_SN_PA2, 0xffff, 			 		AD_CH_PA5, 	   //chl2
+    AD_CH_PA12, AD_DIFF_CH_SP_PA5_SN_PA2, 0xffff, 			 		AD_CH_DP,  	   //chl3
+    AD_CH_PA2,  AD_DIFF_CH_SP_PA2_SN_PA3, 0xffff, 					AD_CH_PA3, 	   //chl4
     AD_CH_PA10, 0xffff, 				  0xffff, 			 		AD_CH_PA11,	   //chl5
-    AD_CH_PA6,  AD_DIFF_CH_SP_PA3_SN_PA4, 0xffff, 					AD_CH_PA7, 	   //chl6
-    AD_CH_DM, 	AD_DIFF_CH_SP_PA3_SN_PA5, 0xffff, 					0xffff,		   //chl7
-    AD_CH_PA1,  AD_DIFF_CH_SP_PA4_SN_PA2, 0xffff, 					AD_DIFF_CH_VB, //chl8
-    AD_CH_PA9,  AD_DIFF_CH_SP_PA4_SN_PA3, AD_DIFF_CH_SP_PA2_SN_PA3, AD_DIFF_CH_VB, //chl9
-    AD_CH_PA5,  0xffff, 				  AD_DIFF_CH_SP_PA2_SN_PA4, AD_DIFF_CH_VB, //chl10
-    AD_CH_DP, 	AD_DIFF_CH_SP_PA4_SN_PA5, AD_DIFF_CH_SP_PA2_SN_PA5, AD_DIFF_CH_VB, //chl11
-    AD_CH_PA3,  AD_DIFF_CH_SP_PA5_SN_PA2, AD_DIFF_CH_SP_PA3_SN_PA2, AD_DIFF_CH_VB, //chl12
-    AD_CH_PA11, AD_DIFF_CH_SP_PA5_SN_PA3, 0xffff, 					AD_DIFF_CH_VB, //chl13
-    AD_CH_PA7,  AD_DIFF_CH_SP_PA5_SN_PA4, AD_DIFF_CH_SP_PA3_SN_PA4, AD_DIFF_CH_VB, //chl14
-    0xffff, 	 0xffff, 				  AD_DIFF_CH_SP_PA3_SN_PA5, AD_DIFF_CH_VB, //chl15
+    AD_CH_PA6,  AD_DIFF_CH_SP_PA4_SN_PA3, 0xffff, 					AD_CH_PA7, 	   //chl6
+    AD_CH_DM, 	AD_DIFF_CH_SP_PA5_SN_PA3, 0xffff, 					0xffff,		   //chl7
+    AD_CH_PA1,  AD_DIFF_CH_SP_PA2_SN_PA4, 0xffff, 					AD_DIFF_CH_VB, //chl8
+    AD_CH_PA9,  AD_DIFF_CH_SP_PA3_SN_PA4, AD_DIFF_CH_SP_PA3_SN_PA2, AD_DIFF_CH_VB, //chl9
+    AD_CH_PA5,  0xffff, 				  AD_DIFF_CH_SP_PA4_SN_PA2, AD_DIFF_CH_VB, //chl10
+    AD_CH_DP, 	AD_DIFF_CH_SP_PA5_SN_PA4, AD_DIFF_CH_SP_PA5_SN_PA2, AD_DIFF_CH_VB, //chl11
+    AD_CH_PA3,  AD_DIFF_CH_SP_PA2_SN_PA5, AD_DIFF_CH_SP_PA2_SN_PA3, AD_DIFF_CH_VB, //chl12
+    AD_CH_PA11, AD_DIFF_CH_SP_PA3_SN_PA5, 0xffff, 					AD_DIFF_CH_VB, //chl13
+    AD_CH_PA7,  AD_DIFF_CH_SP_PA4_SN_PA5, AD_DIFF_CH_SP_PA4_SN_PA3, AD_DIFF_CH_VB, //chl14
+    0xffff, 	 0xffff, 				  AD_DIFF_CH_SP_PA5_SN_PA3, AD_DIFF_CH_VB, //chl15
 };
 
 /*
@@ -176,12 +171,14 @@ void adc_dma_config(void)
  * @ch ADC通道
  * @return 返回通道ADC值
  */
-u16 adc_get_value(enum AD_CH ch)
+s16 adc_get_value(enum AD_CH ch)
 {
     for (u8 i = 0; i < ADC_MAX_CH; i++) {
         if (adc_queue[i].ch == ch) {
             return adc_queue[i].adc_value;
         }
+    }
+    for (u8 i = 0; i < 16; i++) {
         if (adc_dma_queue[i].ch == ch) {
             return adc_dma_queue[i].adc_value;
         }
@@ -194,12 +191,14 @@ u16 adc_get_value(enum AD_CH ch)
  * @ch ADC通道
  * @return 返回通道的电压/mV
  */
-u32 adc_get_voltage(enum AD_CH ch)
+s32 adc_get_voltage(enum AD_CH ch)
 {
     for (u8 i = 0; i < ADC_MAX_CH; i++) {
         if (adc_queue[i].ch == ch) {
             return adc_queue[i].voltage;
         }
+    }
+    for (u8 i = 0; i < 16; i++) {
         if (adc_dma_queue[i].ch == ch) {
             return adc_dma_queue[i].voltage;
         }
@@ -213,10 +212,10 @@ u32 adc_get_voltage(enum AD_CH ch)
  * @adc_raw_value 转换通道的ADC值
  * @return 返回转换后的电压/mV
  */
-u32 adc_value_to_voltage(u16 adc_vbg, u16 adc_raw_value)
+s32 adc_value_to_voltage(u16 adc_vbg, s16 adc_raw_value)
 {
-    u32 vbg_volt = ADC_VBG_CENTER;
-    u32 ch_volt;
+    s32 vbg_volt = ADC_VBG_CENTER;
+    s32 ch_volt;
     if (adc_vbg == 0) {
         adc_vbg = 1; //防止div0异常
     }
@@ -228,9 +227,9 @@ u32 adc_value_to_voltage(u16 adc_vbg, u16 adc_raw_value)
  * @brief CPU模式下，获取ADC采样数据
  * @return 返回ADC采样数据
  */
-u16 adc_get_res(void)
+s16 adc_get_res(void)
 {
-    u16 adc_res = JL_ADC->RES;
+    s16 adc_res = JL_ADC->RES;
     switch (ADC_BIT_SEL) {
     case ADC_SEL_6_BIT:
         adc_res >>= 6;
@@ -308,8 +307,8 @@ void adc_sample(enum AD_CH ch)
         } else {
             SFR(JL_ADC->ANA_CON, 6, 2, 0); //vp vn disable
             SFR(JL_ADC->ANA_CON, 0, 2, 3); //sp sn enable
-            SFR(JL_ADC->ANA_CON, 2, 2, (ch & 0xf0) >> 4); //sp sel
-            SFR(JL_ADC->ANA_CON, 4, 2, (ch & 0x0f)); //sn sel
+            SFR(JL_ADC->ANA_CON, 4, 2, (ch & 0xf0) >> 4); //sn sel
+            SFR(JL_ADC->ANA_CON, 2, 2, (ch & 0x0f)); //sp sel
         }
         break;
     }
@@ -340,6 +339,10 @@ static void adc_isr(void)
                         }
                     }
                     adc_dma_queue[i].adc_value = dma_adc_value / DMA_BUF_CH_UNIT;
+                    if ((adc_dma_queue[i].ch & ADC_CH_MASK_TYPE_SEL) == AD_DIFF_TEST) {
+                        adc_dma_queue[i].adc_value -= (AD_MAX_VALUE / 2);
+                        adc_dma_queue[i].adc_value <<= 1;
+                    }
                     adc_dma_queue[i].voltage = adc_value_to_voltage(__this->adc_vbg, adc_dma_queue[i].adc_value);
                     dma_adc_value = 0;
                     dma_ch++;
@@ -354,6 +357,10 @@ static void adc_isr(void)
         SFR(JL_ADC->ADC_CON, 13, 1, 0); //ie
         if (__this->cur_ch < ADC_MAX_CH) {
             adc_queue[__this->cur_ch].adc_value = adc_get_res();
+            if ((adc_queue[__this->cur_ch].ch & ADC_CH_MASK_TYPE_SEL) == AD_DIFF_TEST) {
+                adc_queue[__this->cur_ch].adc_value -= (AD_MAX_VALUE / 2);
+                adc_queue[__this->cur_ch].adc_value <<= 1;
+            }
             if (adc_queue[__this->cur_ch].ch == AD_ANA_PMU_CH_VBG) {
                 __this->adc_vbg = adc_queue[__this->cur_ch].adc_value; //update vbg value
             }
@@ -445,6 +452,7 @@ void adc_remove_sample_ch(enum AD_CH ch)
     for (u8 i = 0; i < ADC_MAX_CH; i++) {
         if (adc_queue[i].ch == ch) {
             adc_queue[i].ch = 0;
+            adc_queue[i].voltage = 0;
             if (ch == AD_CH_DP) {
                 SFR(JL_PORTUSB->CON, 1, 1, 0);
             } else if (ch == AD_CH_DM) {
@@ -464,6 +472,7 @@ void adc_dma_remove_sample_ch(enum AD_CH ch)
     for (u8 i = 0; i < 16; i++) {
         if (adc_dma_queue[i].ch == ch) {
             adc_dma_queue[i].ch = 0;
+            adc_dma_queue[i].voltage = 0;
             if (ch == AD_CH_DP) {
                 SFR(JL_PORTUSB->CON, 1, 1, 0);
             } else if (ch == AD_CH_DM) {
@@ -518,7 +527,6 @@ void adc_dma_enter_single_ch_sample(enum AD_CH ch, void (*gpadc_dma_irq_callback
         adc_dma_close();
         return;
     }
-    SET_SENSE_GAIN(1);
     adc_clk_init(ADC_DMA_CONTI_CLK);
     sp_rate = (1 + 1) * (10 + (6 + ADC_BIT_SEL * 2) * 2) + (19 - 1);
     SFR(JL_ADC->DMA_CON1, 16, 16, sp_rate);
@@ -586,10 +594,10 @@ void adc_scan(void *priv)
  * @ch ADC通道
  * @return 返回通道ADC值
  */
-u16 adc_get_value_by_blocking(u32 ch)
+s16 adc_get_value_by_blocking(u32 ch, u8 times)
 {
-    u32 adc_v = 0;
-    u8 sample_cnt = 8; //连续采集8次
+    s32 adc_v = 0;
+    u8 sample_cnt = times; //连续采集8次
     __this->blocking = 1;
     SFR(JL_ADC->ADC_CON, 13, 1, 0); //ie
     adc_sample(ch);
@@ -599,7 +607,12 @@ u16 adc_get_value_by_blocking(u32 ch)
         adc_v += adc_get_res();
     }
     __this->blocking = 0;
-    return (adc_v / 8);
+    adc_v /= times;
+    if ((ch & ADC_CH_MASK_TYPE_SEL) == AD_DIFF_TEST) {
+        adc_v -= (AD_MAX_VALUE / 2);
+        adc_v <<= 1;
+    }
+    return adc_v;
 }
 
 /*
@@ -607,9 +620,9 @@ u16 adc_get_value_by_blocking(u32 ch)
  * @ch ADC通道
  * @return 返回通道ADC值
  */
-u16 adc_get_voltage_by_blocking(u32 ch)
+s16 adc_get_voltage_by_blocking(u32 ch, u8 times)
 {
-    return adc_value_to_voltage(__this->adc_vbg, adc_get_value_by_blocking(ch));
+    return adc_value_to_voltage(__this->adc_vbg, adc_get_value_by_blocking(ch, times));
 }
 
 /*
@@ -629,7 +642,7 @@ void adc_clk_init(int clk)
 }
 
 /*
- * @brief 校准SARADC模拟部分基准电压
+ * @brief 校准SARADC模拟部分校准
  */
 void adc_cal_test(void)
 {
@@ -643,7 +656,9 @@ void adc_cal_test(void)
         SFR(JL_ADC->ADC_CON, 31, 1, 0);
         SFR(JL_ADC->ADC_CON, 31, 1, 1);
         JL_ADC->ADC_CON |= BIT(2); //cal_kst
-        delay(100);
+        /* delay(100); */
+        asm("nop");
+        asm("nop");
     }
 }
 
@@ -658,6 +673,8 @@ void adc_uninit(void)
     JL_ADC->DMA_CON1 = 0;
     JL_ADC->DMA_CON2 = 0;
     JL_ADC->DMA_BADR = 0;
+    VBG_BUFFER_AND_TEST_EN(0);
+    PMU_TOADC_AND_DET_EN(0);
 }
 
 /*
@@ -669,7 +686,9 @@ void adc_init(void)
         return;
     }
 
-    JL_ADC->ADC_CON = 0x2;
+    gpadc_info.cur_ch = ADC_MAX_CH;
+
+    JL_ADC->ADC_CON = 0x1; //关闭自动复位
     JL_ADC->ANA_CON = 0;
     JL_ADC->DMA_CON0 = 0;
     JL_ADC->DMA_CON1 = 0;
@@ -687,25 +706,30 @@ void adc_init(void)
     SFR(JL_ADC->ANA_CON, 21, 2, 3);
     SFR(JL_ADC->ADC_CON, 31, 1, 1);
 
-    /* adc_cal_test(); */
+    adc_cal_test();
 
     adc_clk_init(ADC_CLK);
     SFR(JL_ADC->ADC_CON, 23, 2, ADC_BIT_SEL);
 
     VBG_TEST_SEL(VBG_TEST_SEL_MBG08);
-    VBG_BUFFER_EN(1);
-    VBG_TEST_EN(1);
-    PMU_TOADC_EN(1);
-    PMU_DET_OE(1);
+    /* VBG_BUFFER_EN(1); */
+    /* VBG_TEST_EN(1); */
+    VBG_BUFFER_AND_TEST_EN(1);
+    /* PMU_TOADC_EN(1); */
+    /* PMU_DET_OE(1); */
+    PMU_TOADC_AND_DET_EN(1);
 
-    request_irq(IRQ_SARADC_IDX, IRQ_SARADC_PRIORITY, adc_isr, 0);
+    request_irq(IRQ_SARADC_IDX, 0, adc_isr, 0);
 
     adc_add_sample_ch(AD_ANA_PMU_CH_VBG);
+
+#ifdef TCFG_BAT_DET_IO
 #if (TCFG_BAT_DET_IO != NO_CONFIG_PORT)
     gpio_set_mode(IO_PORT_SPILT(TCFG_BAT_DET_IO), PORT_INPUT_FLOATING);
     gpio_set_function(IO_PORT_SPILT(TCFG_BAT_DET_IO), PORT_FUNC_GPADC);
 #endif
     adc_add_sample_ch(TCFG_BAT_AD_CHANNEL);
+#endif
 
     adc_scan(NULL);
     usr_timer_add(NULL, adc_scan, 10, 0);
@@ -721,6 +745,8 @@ static void clock_critical_enter(void)
 }
 static void clock_critical_exit(void)
 {
-    adc_clk_init(ADC_CLK);
+    if (__this->init_ok) {
+        adc_clk_init(ADC_CLK);
+    }
 }
 LSB_CRITICAL_HANDLE_REG(saradc, clock_critical_enter, clock_critical_exit)

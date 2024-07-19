@@ -14,5 +14,6 @@
 #ifndef ___POWER_API_H___
 #define ___POWER_API_H___
 
+extern const struct low_power_param power_param;
 
 #endif

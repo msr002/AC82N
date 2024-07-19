@@ -1,6 +1,7 @@
 #include "iic_api.h"
 #include "asm/wdt.h"
 
+#define LOG_TAG_CONST       IIC
 #define LOG_TAG             "[iic_api]"
 #include "debug.h"
 
@@ -15,7 +16,7 @@ int soft_i2c_master_read_nbytes_from_device_reg(soft_iic_dev iic, //iic索引
     u8 ack;
     int ret = 0;
     local_irq_disable();
-    if (soft_iic_check_busy(iic) == IIC_ERROR_BUSY) { //busy
+    if (soft_iic_check_busy(iic) != IIC_OK) { //busy
         ret = IIC_ERROR_BUSY; //busy
         goto _read_exit2;
     }
@@ -66,7 +67,7 @@ int soft_i2c_master_write_nbytes_to_device_reg(soft_iic_dev iic,
     int res;
     u8 ack;
     local_irq_disable();//软件iic不可被中断
-    if (soft_iic_check_busy(iic) == IIC_ERROR_BUSY) { //busy
+    if (soft_iic_check_busy(iic) != IIC_OK) { //busy
         res = IIC_ERROR_BUSY; //busy
         goto _write_exit2;
     }
@@ -122,13 +123,17 @@ int hw_i2c_master_read_nbytes_from_device_reg(hw_iic_dev iic,
     u8 ack;
     int ret = 0;
     local_irq_disable();
-    if (hw_iic_check_busy(iic) == IIC_ERROR_BUSY) { //busy
+    if (hw_iic_check_busy(iic) != IIC_OK) { //busy
         ret = IIC_ERROR_BUSY; //busy
         goto _read_exit2;
     }
 
     if ((reg_addr != NULL) && (reg_len != 0)) {
-        hw_iic_start(iic);
+        ret = hw_iic_start(iic);
+        if (ret < 0) {
+            log_error("iic lock busy!%d", ret);
+            goto _read_exit2;
+        }
         ack = hw_iic_tx_byte(iic, dev_addr);
         if (ack == 0) {
             log_error("dev_addr no ack!");
@@ -173,12 +178,16 @@ int hw_i2c_master_write_nbytes_to_device_reg(hw_iic_dev iic,
     int res;
     u8 ack;
     local_irq_disable();//软件iic不可被中断
-    if (hw_iic_check_busy(iic) == IIC_ERROR_BUSY) { //busy
+    if (hw_iic_check_busy(iic) != IIC_OK) { //busy
         res = IIC_ERROR_BUSY; //busy
         goto _write_exit2;
     }
 
-    hw_iic_start(iic);
+    res = hw_iic_start(iic);
+    if (res < 0) {
+        log_error("iic lock busy!%d", res);
+        goto _write_exit2;
+    }
     ack = hw_iic_tx_byte(iic, dev_addr);
     if (ack == 0) {
         log_error("dev_addr no ack!");
@@ -197,12 +206,16 @@ int hw_i2c_master_write_nbytes_to_device_reg(hw_iic_dev iic,
         }
     }
 
+#if 0
     for (res = 0; res < write_len; res++) {
         if (0 == hw_iic_tx_byte(iic, write_buf[res])) {
             log_error("write data no ack!");
             goto _write_exit1;
         }
     }
+#else
+    res = hw_iic_write_buf(iic, write_buf, write_len);
+#endif
 _write_exit1:
     hw_iic_stop(iic);
 _write_exit2:

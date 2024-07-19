@@ -3,16 +3,14 @@
 
 #include "typedef.h"
 
+#define CLK_SEL_LRC     1
+#define CLK_SEL_32K     2
+#define CLK_SEL_BTOSC   3
+
 enum KEEP_RTC_CLK {
     KEEP_CLK_LRC = 1,
     KEEP_CLK_32K,
-};
-
-
-enum RTC_CLK {
-    CLK_SEL_LRC = 1,
-    CLK_SEL_32K,
-    CLK_SEL_BTOSC,
+    KEEP_CLK_BTOSC,
 };
 
 enum RTC_SEL {
@@ -21,12 +19,15 @@ enum RTC_SEL {
 };
 
 
-struct rtc_config {
-    enum RTC_CLK rtc_clk;
+struct rtc_config_init {
+    const struct sys_time *default_sys_time;
+    const struct sys_time *default_alarm;
+    /* enum RTC_CLK rtc_clk; */
     /* u8 rtc_div; */
     enum RTC_SEL rtc_sel;
     u8 alm_en;
     u8 timer_wkup_en;
+    u32 rtc_clk;
     void (*cbfun)(void);
 };
 
@@ -37,15 +38,16 @@ struct sys_time {
     u8 hour;
     u8 min;
     u8 sec;
-};
+} _GNU_PACKED_;
 
 //API
-void set_time_wakeup_soff(enum RTC_CLK clk_sel, u32 sec);//sec单位:ms
-void time_waekup_soff_disable(void);
-u32 rtc_get_alm_wkup(void);
+void set_time_wakeup_soff(u32 clk_sel, u32 wkup_ms);//softoff定时唤醒配置，clk_sel为时钟源，wkup_ms单位:ms
+void time_wakeup_soff_disable(void);
+u32 rtc_get_alm_wkup(void); //获取是否为闹钟唤醒
 
 struct rtc_dev_ops {
-    void (*rtc_init)(const struct rtc_config *rtc);
+    void (*rtc_init)(const struct rtc_config_init *rtc);
+    void (*rtc_disable)(void);
     void (*rtc_get_time)(struct sys_time *time);
     void (*rtc_set_time)(const struct sys_time *time);
     void (*rtc_get_alarm)(struct sys_time *time);
@@ -57,7 +59,8 @@ struct rtc_dev_ops {
 };
 
 
-void rtc_dev_init(const struct rtc_config *rtc);
+void rtc_dev_init(const struct rtc_config_init *rtc);
+void rtc_dev_disable(void);
 void rtc_read_time(struct sys_time *time);
 void rtc_write_time(const struct sys_time *time);
 void rtc_read_alarm(struct sys_time *time);

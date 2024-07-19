@@ -11,7 +11,6 @@
 #include "sin_generator.h"
 #include "dac_api.h"
 #include "app_config.h"
-#include "asm/hadc.h"
 
 #define MAX_SYS_VOL			(31)		  	//最大音量等级
 #define DEFUAL_SYS_VOL		(MAX_SYS_VOL)   //系统默认音量
@@ -24,20 +23,16 @@ const u16 dac_digital_vol_tab[MAX_SYS_VOL + 1] = {
     16000, 16384												   //31
 };
 
-s8 sin_source_0[60] = {
-    0x01, 0x00, 0x56, 0x0d, 0x19, 0x1a, 0xb4, 0x25, 0xad, 0x2f, 0x8f, 0x37,
-    0x03, 0x3d, 0xcd, 0x3f, 0xce, 0x3f, 0x03, 0x3d, 0x8f, 0x37, 0xad, 0x2f,
-    0xb5, 0x25, 0x18, 0x1a, 0x57, 0x0d, 0x01, 0x00, 0xaa, 0xf2, 0xe7, 0xe5,
-    0x4a, 0xda, 0x53, 0xd0, 0x71, 0xc8, 0xfd, 0xc2, 0x33, 0xc0, 0x33, 0xc0,
-    0xfd, 0xc2, 0x71, 0xc8, 0x53, 0xd0, 0x4b, 0xda, 0xe8, 0xe5, 0xaa, 0xf2,
+// -6db (2M模式)
+const s8 sin_source[80] = {
+    0x01, 0x00, 0x09, 0x0a, 0xd4, 0x13, 0x1f, 0x1d, 0xb5, 0x25, 0x5d, 0x2d, 0xe7, 0x33, 0x29, 0x39,
+    0x04, 0x3d, 0x5c, 0x3f, 0x26, 0x40, 0x5d, 0x3f, 0x03, 0x3d, 0x29, 0x39, 0xe6, 0x33, 0x5e, 0x2d,
+    0xb5, 0x25, 0x1f, 0x1d, 0xd2, 0x13, 0x09, 0x0a, 0x00, 0x00, 0xf7, 0xf5, 0x2d, 0xec, 0xe0, 0xe2,
+    0x4b, 0xda, 0xa3, 0xd2, 0x19, 0xcc, 0xd7, 0xc6, 0xfd, 0xc2, 0xa4, 0xc0, 0xda, 0xbf, 0xa3, 0xc0,
+    0xfd, 0xc2, 0xd7, 0xc6, 0x1a, 0xcc, 0xa4, 0xd2, 0x4a, 0xda, 0xe0, 0xe2, 0x2d, 0xec, 0xf7, 0xf5,
 };
 
-s8 sin_source_1[20] = {
-    0x01, 0x00, 0xb5, 0x25, 0x04, 0x3d, 0x02, 0x3d, 0xb5, 0x25,
-    0x00, 0x00, 0x4b, 0xda, 0xfd, 0xc2, 0xfd, 0xc2, 0x4b, 0xda,
-};
-
-u32 dac_f[6] = {20, 30, 40, 50, 100, 150};
+const u32 dac_f[9] = {5, 20, 25, 30, 40, 50, 75, 100, 150};
 
 static u32 sin_buf_len;
 static s8 *sin_buf_ptr = NULL;
@@ -81,7 +76,10 @@ static void dac_isr_callback(s8 *priv, s8 *dac_buf, u32 len)
 void sin_generator_close(void)
 {
     u8 ie_en = 0;
-    hadc_pa_config(0, 0, HADC_PA_MUXP_SEL_AVBG, HADC_PA_MUXN_DACO_BIAS, HADC_PA_GAIN_SEL_M10db);
+    hadc_pa_config(0, 0, HADC_PA_MUXP_SEL_AVBG, HADC_PA_MUXN_DACO_BIAS, HADC_PA_GAIN_SEL_DISABLE);
+    hadc_avddcp_config(0, AVDDCP_MODE_SEL_NORMAL, AVDDCP_VOL_SEL_3P60);
+    hadc_avddr_config(0, AVDDR_VOL_SEL_3P0);
+    hadc_avbg_config(0, 1, 1);
     dac_drv->close();
     dac_drv->ioctrl((void *)&ie_en, DAC_IE_CTL);
     dac_drv->analog_close();
@@ -90,39 +88,35 @@ void sin_generator_close(void)
 /*
  * @brief 启动正弦信号发生器，启动DAC
  * @param enum sin_source sin: 正弦激励信号源频率
+ * 		  enum hadc_pa_gain_sel gain: PA增益
  */
 __attribute__((noinline))
-void sin_generator_start(enum sin_source sin)
+void sin_generator_start(enum sin_source sin, enum hadc_pa_gain_sel gain)
 {
     u8 ie_en = 1;
     u8 vol = DEFUAL_SYS_VOL;
     u32 dac_sr;
-    s8 *sin_s = NULL;
 
-    if (sin <= SIN_GENERATOR_50K) {
-        sin_s = sin_source_0;
-        sin_source_len = ARRAY_SIZE(sin_source_0);
-    } else {
-        sin_s = sin_source_1;
-        sin_source_len = ARRAY_SIZE(sin_source_1);
-    }
-
-    dac_sr = dac_f[sin] * 1000 * (sin_source_len / 2);
-    sin_buf_ptr = sin_s;
+    sin_source_len = ARRAY_SIZE(sin_source);
+    sin_buf_ptr = (s8 *)sin_source;
     sin_buf_len = sin_source_len;
 
+    dac_sr = dac_f[sin] * 1000 * (sin_source_len / 2);
     DAC_INF info = {
-        .priv = (void *)sin_s,
+        .priv = (void *)sin_source,
         .def_sr = dac_sr,
         .dac_input = (dac_func)dac_isr_callback,
-        .dac_mode = (dac_sr > 96000L) ? 1 : 0,
+        .dac_mode = 1,
         .fs_2M_sr = 12000000L / dac_sr - 1,
         .dcc_en = 1,
     };
 
     sin_generator_close();
 
-    hadc_pa_config(1, 0, HADC_PA_MUXP_SEL_AVBG, HADC_PA_MUXN_DACO_BIAS, HADC_PA_GAIN_SEL_M10db);
+    hadc_avddcp_config(1, AVDDCP_MODE_SEL_NORMAL, AVDDCP_VOL_SEL_3P60);
+    hadc_avddr_config(1, AVDDR_VOL_SEL_3P0);
+    hadc_avbg_config(1, 1, 1);
+    hadc_pa_config(1, 0, HADC_PA_MUXP_SEL_AVBG, HADC_PA_MUXN_DACO_BIAS, gain);
 
     dac_drv->ioctrl((void *)&vol, DAC_SET_MAX_VOL);
     dac_drv->ioctrl((void *)&vol, DAC_SET_CUR_VOL);

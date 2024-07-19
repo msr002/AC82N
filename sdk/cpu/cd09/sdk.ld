@@ -1,7 +1,7 @@
 
   __local_irq_enable = ABSOLUTE(0x3f43f00);
   __local_irq_disable = ABSOLUTE(0x3f43f04);
-  request_irq = ABSOLUTE(0x3f43f08);
+  request_irq_rom = ABSOLUTE(0x3f43f08);
   p33_buf = ABSOLUTE(0x3f43f0c);
   p33_xor_1byte = ABSOLUTE(0x3f43f10);
   p33_and_1byte = ABSOLUTE(0x3f43f14);
@@ -136,6 +136,12 @@ SECTIONS
         . = ALIGN(4);
  } > ram0
 
+    .noinit_bss ALIGN(4) : SUBALIGN(4)
+    {
+        *(.noinit)
+        . = ALIGN(4);
+    } > ram0
+
  .bss ALIGN(4) : SUBALIGN(4)
     {
         *(.bss)
@@ -197,6 +203,12 @@ SECTIONS
      lp_target_end = .;
      PROVIDE(lp_target_end = .);
 
+        . = ALIGN(4);
+        PROVIDE(device_node_begin = .);
+        KEEP(*(.device))
+        PROVIDE(device_node_end = .);
+
+        . = ALIGN(4);
   *(.LOG_TAG_CONST*)
         *(.rodata*)
         . = ALIGN(4);

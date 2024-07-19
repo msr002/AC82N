@@ -1,5 +1,5 @@
 #include "app_config.h"
-#include "asm/spi.h"
+#include "spi.h"
 #include "lcd_drive.h"
 #include "asm/clock.h"
 

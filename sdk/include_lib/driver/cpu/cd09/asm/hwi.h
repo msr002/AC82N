@@ -24,7 +24,7 @@
 #define IRQ_IIC1_IDX        13
 #define IRQ_PORT_IDX        14
 #define IRQ_SARADC_IDX      15
-#define IRQ_GPC_IDX		    16
+#define IRQ_GPCNT_IDX	    16
 #define IRQ_USB_SOF_IDX     17
 #define IRQ_USB_CTRL_IDX    18
 #define IRQ_TIME3_IDX       19
@@ -57,42 +57,10 @@
 #define SSP_STACK           (0x3f09f00-(j32CPU_num-1)*SSP_STACK_OFFSET)
 #define USP_STACK           (0x3f08f00-(j32CPU_num-1)*SSP_STACK_OFFSET)
 
-extern const u8 IRQ_TICK_TMR_PRIORITY;
-extern const u8 IRQ_TIME0_PRIORITY;
-extern const u8 IRQ_TIME1_PRIORITY;
-extern const u8 IRQ_TIME2_PRIORITY;
-extern const u8 IRQ_UART0_PRIORITY;
-extern const u8 IRQ_UART1_PRIORITY;
-extern const u8 IRQ_UART2_PRIORITY;
-extern const u8 IRQ_SPI0_PRIORITY;
-extern const u8 IRQ_SPI1_PRIORITY;
-extern const u8 IRQ_IIC0_PRIORITY;
-extern const u8 IRQ_IIC1_PRIORITY;
-extern const u8 IRQ_PORT_PRIORITY;
-extern const u8 IRQ_SARADC_PRIORITY;
-extern const u8 IRQ_GPC_PRIORITY;
-extern const u8 IRQ_USB_SOF_PRIORITY;
-extern const u8 IRQ_USB_CTRL_PRIORITY;
-extern const u8 IRQ_TIME3_PRIORITY;
-extern const u8 IRQ_MCPWM_TMR_PRIORITY;
-extern const u8 IRQ_PMU_SOFT_PRIORITY;
-extern const u8 IRQ_PMU_TIMER0_PRIORITY;
-extern const u8 IRQ_PMU_TIMER1_PRIORITY;
-extern const u8 IRQ_QDEC_PRIORITY;
-extern const u8 IRQ_PAP_PRIORITY;
-extern const u8 IRQ_LCD_PRIORITY;
-extern const u8 IRQ_MCPWM_CHX_PRIORITY;
-extern const u8 IRQ_DMA_GEN0_PRIORITY;
-extern const u8 IRQ_DMA_GEN1_PRIORITY;
-extern const u8 IRQ_DMA0_PRIORITY;
-extern const u8 IRQ_DMA1_PRIORITY;
-extern const u8 IRQ_AUDIO_PRIORITY;
-extern const u8 IRQ_APA_PRIORITY;
-extern const u8 IRQ_HADC_PRIORITY;
-extern const u8 IRQ_SOFT0_PRIORITY;
-extern const u8 IRQ_SOFT1_PRIORITY;
-extern const u8 IRQ_SOFT2_PRIORITY;
-extern const u8 IRQ_SOFT3_PRIORITY;
+struct irq_info {
+    u8 index;   //中断号
+    u8 priority;//优先级
+};
 
 //---------------------------------------------//
 // interrupt install
@@ -103,6 +71,7 @@ void bit_clr_ie(unsigned char index);
 void bit_set_swi(unsigned char index);
 void bit_clr_swi(unsigned char index);
 bool irq_read(u32 index);
+void irq_info_table_set(const struct irq_info *table, u8 table_size);
 
 void irq_unmask_set(u8 index);
 void irq_unmask_disable(u8 index);
@@ -110,6 +79,9 @@ void irq_unmask_disable(u8 index);
 void interrupt_init(void);
 void request_irq(u8 index, u8 priority, void (*handler)(void), u8 cpu_id);
 void unrequest_irq(u8 index);
+
+void exception_irq_handler(void);
+void request_irq_rom(u8 index, u8 priority, void (*handler)(void), u8 cpu_id);
 
 #define irq_disable(x)  bit_clr_ie(x)
 #define irq_enable(x)   bit_set_ie(x)

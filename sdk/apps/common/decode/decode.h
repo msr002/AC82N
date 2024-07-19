@@ -93,7 +93,7 @@ enum {
 };
 
 /*
- * @brief 初始化解码器和APA函数
+ * @brief 初始化解码器
  */
 void decode_init(void);
 

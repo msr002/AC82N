@@ -25,7 +25,7 @@ void adc_clk_init(int clk);
  * @return 返回通道ADC值
  * @note 需确保通道有存在于CPU或DMA的采集队列,否则需先通过adc_add_sample_ch/adc_dma_add_sample_ch注册通道
  */
-u16 adc_get_value(enum AD_CH ch);
+s16 adc_get_value(enum AD_CH ch);
 
 /*
  * @brief 获取对应通道的电压
@@ -33,7 +33,7 @@ u16 adc_get_value(enum AD_CH ch);
  * @return 返回通道的电压/mV
  * @note 需确保通道有存在于CPU或DMA的采集队列,否则需先通过adc_add_sample_ch/adc_dma_add_sample_ch注册通道
  */
-u32 adc_get_voltage(enum AD_CH ch);
+s32 adc_get_voltage(enum AD_CH ch);
 
 /*
  * @brief 将ADC数据转换为实际电压
@@ -41,7 +41,7 @@ u32 adc_get_voltage(enum AD_CH ch);
  * @adc_raw_value 转换通道的ADC值
  * @return 返回转换后的电压/mV
  */
-u32 adc_value_to_voltage(u16 adc_vbg, u16 adc_raw_value);
+s32 adc_value_to_voltage(u16 adc_vbg, s16 adc_raw_value);
 
 /*
  * @brief 添加ch到CPU模式ADC采集队列
@@ -86,14 +86,14 @@ void adc_dma_exit_single_ch_sample(enum AD_CH ch);
  * @ch ADC通道
  * @return 返回通道ADC值
  */
-u16 adc_get_value_by_blocking(enum AD_CH ch);
+s16 adc_get_value_by_blocking(enum AD_CH ch, u8 times);
 
 /*
  * @brief 阻塞CPU模式采集，打断ADC转换队列，立即获取对应通道的电压值，内部做了滤波取平均处理
  * @ch ADC通道
  * @return 返回通道ADC电压
  */
-u16 adc_get_voltage_by_blocking(enum AD_CH ch);
+s16 adc_get_voltage_by_blocking(enum AD_CH ch, u8 times);
 
 
 #endif  /*GPADC_API_H*/

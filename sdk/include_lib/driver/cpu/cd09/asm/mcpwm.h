@@ -110,12 +110,17 @@ struct mcpwm_config {
     u32 frequency;                               		///< 初始共同频率，CH0, CH, CH2,,,,,,
     u16 duty;                                           ///< 初始占空比，0~10000 对应 0%~100% 。每个通道可以有不同的占空比。互补模式的占空比体现在高引脚的波形上。
     u16 h_pin;                                          ///< 一个通道的H引脚。
-    u16 l_pin;                                           ///< 一个通道的L引脚，不需要则填-1
+    u16 l_pin;                                           ///< 一个通道的L引脚，不需要则填0xff
     u8 complementary_en;                                ///< 该通道的两个引脚输出的波形。0: 同步， 1: 互补，互补波形的占空比体现在H引脚上
     mcpwm_fpin detect_port;                   ///< 故障检测信号选择
     mcpwm_edge edge;
     mcpwm_detect_irq_callback irq_cb;
     u16 irq_priority; //默认值优先级1
+    u8 dten;	//死区使能
+    u8 dtpr;	//0-31 死区时间=Tsys/(2^dtckps)*(dtpr+1)
+    u8 dtckps;  //0-15 时钟分频
+    u8 ufie;
+    u8 ofie;
 };
 
 struct mcpwm_info_t {
@@ -132,7 +137,9 @@ void mcpwm_pause(int mcpwm_cfg_id);
 void mcpwm_resume(int mcpwm_cfg_id);
 void mcpwm_set_frequency(int mcpwm_cfg_id, mcpwm_aligned_mode_type align, u32 frequency);
 void mcpwm_set_duty(int mcpwm_cfg_id, u16 duty);
+void mcpwm_set_duty_by_cnt(int mcpwm_cfg_id, u16 duty);
 void mcpwm_fpnd_clr(u32 ch);
+void mcpwm_mux_start(u8 mcpwm_cfg_id_mux);
 
 
 #endif

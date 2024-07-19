@@ -127,6 +127,8 @@ extern const struct deepsleep_target deepsleep_target_end[];
 
 void volatage_trim_init();
 
+u8 get_pmu_voltage_cnt(void);
+
 void *low_power_get(void *priv, const struct low_power_operation *ops);
 
 void low_power_put(void *priv);

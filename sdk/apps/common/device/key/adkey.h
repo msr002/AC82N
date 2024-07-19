@@ -2,6 +2,7 @@
 #define DEVICE_ADKEY_H
 
 #include "typedef.h"
+#include "key_driver.h"
 
 #define ADKEY_MAX_NUM 5
 
@@ -15,6 +16,7 @@ struct adkey_platform_data {
 
 extern int adkey_init(void);
 extern u8 ad_get_key_value(void);
+extern struct key_driver_para adkey_scan_para;
 
 #endif
 

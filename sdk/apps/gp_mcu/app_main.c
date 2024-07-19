@@ -100,6 +100,8 @@ void onchip_device_init()
     sys_power_init();
 
     adc_init();
+
+    devices_init();
 }
 
 void app_main(void)

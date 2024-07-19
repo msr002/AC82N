@@ -123,9 +123,17 @@
 #define TCFG_HW_SPI2_ROLE		            SPI_ROLE_MASTER
 
 //*********************************************************************************//
+//                                 内置FLASH设备配置                               //
+//*********************************************************************************//
+//描述:配合USB的MSD可将内部flash的部分区域枚举成为U盘
+#define TCFG_MSFC_DEV_ENABLE                DISABLE_THIS_MOUDLE
+#define TCFG_MSFC_DEV_ADDR                  384         //枚举成msd的地址(Kbyte)
+#define TCFG_MSFC_DEV_SIZE                  124         //枚举成msd的大小(Kbyte)
+
+//*********************************************************************************//
 //                             LOWPOWER 配置                                       //
 //*********************************************************************************//
-#define TCFG_LOWPOWER_LOWPOWER_SEL         SLEEP_EN
+#define TCFG_LOWPOWER_LOWPOWER_SEL          SLEEP_EN
 #define TCFG_VDDIOM_LEVEL                   VDDIOM_VOL_33V//VDDIO配置
 
 /*---------Power Wakeup IO------------------*/
@@ -133,6 +141,15 @@
 #define POWER_WAKEUP_EDGE                   RISING_EDGE
 
 #define TCFG_SFC_FAST_BOOT_ENABLE			DISABLE
+
+//*********************************************************************************//
+//                             长按复位 配置                                       //
+//*********************************************************************************//
+#define PINR_RESET_IO                       IO_PORTA_00
+#define PINR_RESET_LVL                      0 // 0下降沿 1上升沿
+#define PINR_PRESS_TIME						8 // 0/1/2/4/8/16 秒
+#define PINR_RESET_RELASE					1 // 0释放后复位 1立即复位
+#define PINR_PROTECT_EN						0 // 写保护使能
 
 //*********************************************************************************//
 //                             供电电源 配置                                       //
@@ -144,6 +161,8 @@
 #define BATTERY_TYPE_LITHIUM_DELL			(3) //锂电池(4.2V)，充放电管理
 #define TCFG_BATTERY_TYPE_SEL         		BATTERY_TYPE_3_DRY_DELL
 #define TCFG_BAT_DET_IO                     NO_CONFIG_PORT //检测电池的IO
+//若TCFG_BAT_DET_IO为NO_CONFIG_PORT，则TCFG_BAT_AD_CHANNEL默认配置为AD_ANA_PMU_CH_VPWR_DIV_4
+//若TCFG_BAT_DET_IO为实际IO（例如IO_PORT_PA0），则TCFG_BAT_AD_CHANNEL需配置为对应AD通道（如AD_CH_PA0）
 #define TCFG_BAT_AD_CHANNEL                 AD_ANA_PMU_CH_VPWR_DIV_4 //电池检测的AD通道
 #if (TCFG_BATTERY_TYPE_SEL == BATTERY_TYPE_LITHIUM_DELL)
 #define TCFG_CHARGE_DET_IO					IO_PORTA_06 //USB插入检测io

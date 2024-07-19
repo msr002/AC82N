@@ -2,6 +2,7 @@
 #define _TOUCH_KEY_H_
 
 #include "asm/plcnt.h"
+#include "key_driver.h"
 
 struct touch_key_platform_data {
     u8 clock; 	        //触摸按键选择时钟;
@@ -31,6 +32,7 @@ typedef struct _CTM_KEY_VAR {
 
 
 int touch_key_init(void);
+extern struct key_driver_para touch_key_scan_para;
 
 
 #endif  /* _PLCNT_DRV_H_ */

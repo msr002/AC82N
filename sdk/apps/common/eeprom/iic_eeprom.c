@@ -275,7 +275,7 @@ void eeprom_test_main()
     } else {
         puts("eeprom read/write test fail\n");
     }
-    iic_uninit(iic_dev);
+    iic_deinit(iic_dev);
 }
 #endif
 

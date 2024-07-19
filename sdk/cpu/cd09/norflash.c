@@ -1,6 +1,7 @@
 #include "asm/norflash.h"
 #include "app_config.h"
 #include "system/timer.h"
+#include "device/device.h"
 
 #if defined(TCFG_NORFLASH_DEV_ENABLE) && TCFG_NORFLASH_DEV_ENABLE
 
@@ -13,6 +14,7 @@ struct norflash_partition {
     const char *name;
     u32 start_addr;
     u32 size;
+    struct device device;
 };
 
 static struct norflash_partition nor_part[MAX_NORFLASH_PART_NUM];
@@ -339,7 +341,7 @@ static int _norflash_close(void)
         free(flash_cache_buf);
         flash_cache_buf = NULL;
 #endif
-        spi_close(_norflash.spi_num);
+        spi_deinit(_norflash.spi_num);
         spi_cs_uninit();
 
         log_info("norflash close done\n");
@@ -645,6 +647,9 @@ static int _norflash_ioctl(u32 cmd, u32 arg, u32 unit, void *_part)
         break;
     case IOCTL_CMD_SUSPEND:
         break;
+    case IOCTL_CHECK_WRITE_PROTECT:
+        *(u32 *)arg = 0;
+        break;
     case IOCTL_GET_PART_INFO: {
         u32 *info = (u32 *)arg;
         u32 *start_addr = &info[0];
@@ -662,6 +667,7 @@ __exit:
     return reg;
 }
 
+#if 0
 int ext_norflash_init(const char *name, struct norflash_dev_platform_data *pdata)
 {
     return _norflash_init(name, pdata);
@@ -731,5 +737,253 @@ int ext_norflash_ioctl(const char *name, u32 cmd, u32 arg)
     }
     return _norflash_ioctl(cmd, arg, 512, part);
 }
+#endif
+
+/*************************************************************************************
+ *                                  挂钩 device_api
+ ************************************************************************************/
+static int norflash_dev_init(const struct dev_node *node, void *arg)
+{
+    int err = 1;
+    struct norflash_dev_platform_data *pdata = arg;
+    err = _norflash_init(node->name, pdata);
+    return err;//0:success, other:fail
+}
+
+static int norflash_dev_open(const char *name, struct device **device, void *arg)
+{
+    int err = 1;
+    struct norflash_partition *part;
+    part = norflash_find_part(name);
+    if (!part) {
+        err = -ENODEV;
+        log_error("no norflash partition is found\n");
+        goto __dev_open_exit1;
+    }
+    *device = &part->device;
+    (*device)->private_data = part;
+    if (atomic_read(&part->device.ref)) {
+        err = 0;
+        goto __dev_open_exit1;
+    }
+    err = _norflash_open(arg);
+__dev_open_exit1:
+    return err;//0:success, other:fail
+}
+
+static int norflash_dev_close(struct device *device)
+{
+    int err;
+    err =  _norflash_close();
+    return err;//0:success, other:fail
+}
+
+static int norflash_bulk_read(struct device *device, void *buf, u32 len, u32 offset)
+{
+    if (!len) {
+        return 0;
+    }
+
+    int reg = 0;
+    /* log_info("flash read sector = %d, num = %d\n", offset, len); */
+    struct norflash_partition *part;
+    part = (struct norflash_partition *)device->private_data;
+    if (!part) {
+        log_error("norflash partition invalid\n");
+        reg = -EFAULT;
+        goto __dev_bulk_read_exit;
+    }
+    offset = offset * 512;
+    len = len * 512;
+    offset += part->start_addr;
+
+    reg = _norflash_read(offset, buf, len, FLASH_CACHE_ENABLE);
+    if (reg) {
+        log_error(">>>[r error]:\n");
+        reg = 0;
+    } else {
+        reg = len / 512;
+    }
+__dev_bulk_read_exit:
+    return reg;//len:success, other:fail
+}
+
+//写入前进行检查，非空会执行擦除（支持4k）
+static int norflash_bulk_write(struct device *device, void *buf, u32 len, u32 offset)
+{
+    if (!len) {
+        return 0;
+    }
+
+    int reg = 0;
+    /* log_info("flash write sector = %d, num = %d\n", offset, len); */
+    struct norflash_partition *part = device->private_data;
+    if (!part) {
+        log_error("norflash partition invalid\n");
+        reg = -EFAULT;
+        goto __dev_bulk_read_exit;
+    }
+    offset = offset * 512;
+    len = len * 512;
+    offset += part->start_addr;
+
+    reg = _norflash_write(offset, buf, len, 1);
+    if (reg) {
+        log_error(">>>[w error]:\n");
+        reg = 0;
+    } else {
+        reg = len / 512;
+    }
+__dev_bulk_read_exit:
+    return reg;//len:success, other:fail
+}
+
+static bool norflash_dev_online(const struct dev_node *node)
+{
+    return 1;
+}
+
+static int norflash_bulk_ioctl(struct device *device, u32 cmd, u32 arg)
+{
+    int err = 1;
+    struct norflash_partition *part = device->private_data;
+    if (!part) {
+        log_error("norflash partition invalid\n");
+        return -EFAULT;
+    }
+    err = _norflash_ioctl(cmd, arg, 512, part);
+    return err;//0:success, other:fail
+}
+
+
+/*
+ * 1. 外部调用时以512字节为单位的地址和长度，且需要驱动write自己处理擦除，
+ * 请使用norflash_dev_ops接口，否则使用本文件内的其他ops
+ *
+ * 2. 如果不需要驱动自己处理擦除，可以把宏FLASH_CACHE_ENABLE清零，或者把
+ * norflash_dev_read()里面调用的_norflash_read()的实参cache填0，
+ * norflash_dev_write()同理
+ *
+ * 3. norflash_dev_ops可以被多个设备名注册，每个设备名被认为是不同分区，所以
+ * 需要填不同的分区起始地址和大小，若分区地址有重叠或者最大分区结束地址大于
+ * flash容量，会触发ASSERT()
+ *
+ * 4. 关于IOCTL_GET_CAPACITY，有多个分区注册时返回分区的大小，如果只注册了1
+ * 个分区，分区起始地址 == 0时返回flash容量，起始地址 != 0时返回分区大小，
+ * norflash_dev_ops返回的长度以512字节为单位
+ *
+ * 5. 本文件内的各个ops可以同时使用
+ */
+const struct device_operations norflash_dev_ops = {
+    .init   = norflash_dev_init,
+    .online = norflash_dev_online,
+    .open   = norflash_dev_open,
+    .read   = NULL,
+    .write  = NULL,
+    .bulk_read   = norflash_bulk_read, //按块(bulk)读取
+    .bulk_write  = norflash_bulk_write,//按块写入，写前会检查非空则进行擦除（支持擦除单位为4k的flash）
+    .ioctl  = norflash_bulk_ioctl,
+    .close  = norflash_dev_close,
+};
+
+
+
+
+static int norflash_byte_read(struct device *device, void *buf, u32 len, u32 offset)
+{
+    if (!len) {
+        return 0;
+    }
+
+    int reg = 0;
+    struct norflash_partition *part;
+    part = (struct norflash_partition *)device->private_data;
+    if (!part) {
+        log_error("norflash partition invalid\n");
+        reg = -EFAULT;
+        goto __dev_byte_read_exit;
+    }
+    offset += part->start_addr;
+    reg = _norflash_read(offset, buf, len, FLASH_CACHE_ENABLE);
+    if (reg) {
+        log_error(">>>[r error]:\n");
+        reg = 0;
+    } else {
+        reg = len;
+    }
+__dev_byte_read_exit:
+    return reg;//len:success, other:fail
+}
+
+//写入前进行检查，非空会执行擦除（支持4k）
+static int norflash_byte_write(struct device *device, void *buf, u32 len, u32 offset)
+{
+    if (!len) {
+        return 0;
+    }
+
+    int reg = 0;
+    struct norflash_partition *part = device->private_data;
+    if (!part) {
+        log_error("norflash partition invalid\n");
+        reg = -EFAULT;
+        goto __dev_byte_write_exit;
+    }
+    offset += part->start_addr;
+    reg = _norflash_write(offset, buf, len, 1);
+    if (reg) {
+        log_error(">>>[w error]:\n");
+        reg = 0;
+    } else {
+        reg = len;
+    }
+__dev_byte_write_exit:
+    return reg;//len:success, other:fail
+}
+
+static int norflash_byte_ioctl(struct device *device, u32 cmd, u32 arg)
+{
+    int err = 1;
+    struct norflash_partition *part = device->private_data;
+    if (!part) {
+        log_error("norflash partition invalid\n");
+        return -EFAULT;
+    }
+    err = _norflash_ioctl(cmd, arg, 1, part);
+    return err;//0:success, other:fail
+}
+
+/*
+ * 1. 外部调用时以1字节为单位的地址和长度，且驱动write自己不处理擦除，
+ * 请使用norfs_dev_ops接口，否则使用本文件内的其他ops。注意：有些文件系
+ * 统需要满足这个条件的驱动，如果期望修改成驱动内部处理擦除，需要测试所
+ * 有关联的文件系统是否支持，或者新建一个符合需求的ops
+ *
+ * 2. 如果需要驱动自己处理擦除，需要把宏FLASH_CACHE_ENABLE置1，且
+ * norfs_dev_read()里面调用的_norflash_read()的实参cache填1，
+ * norfs_dev_write()同理
+ *
+ * 3. norfs_dev_ops可以被多个设备名注册，每个设备名被认为是不同分区，所以
+ * 需要填不同的分区起始地址和大小，若分区地址有重叠或者最大分区结束地址大于
+ * flash容量，会触发ASSERT()
+ *
+ * 4. 关于IOCTL_GET_CAPACITY，有多个分区注册时返回分区的大小，如果只注册了1
+ * 个分区，分区起始地址 == 0时返回flash容量，起始地址 != 0时返回分区大小
+ * norfs_dev_ops返回的长度以1字节为单位
+ *
+ * 5. 本文件内的各个ops可以同时使用
+ */
+const struct device_operations norfs_dev_ops = {
+    .init   = norflash_dev_init,
+    .online = norflash_dev_online,
+    .open   = norflash_dev_open,
+    .read   = norflash_byte_read,//按字节(byte)读取
+    .write  = norflash_byte_write,//按字节写入，写前不进行检查与擦除
+    .bulk_read   = NULL,
+    .bulk_write  = NULL,
+    .ioctl  = norflash_byte_ioctl,
+    .close  = norflash_dev_close,
+};
 
 #endif
+

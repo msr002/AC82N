@@ -1,6 +1,5 @@
 #include "app_config.h"
 #include "gpio.h"
-#include "asm/spi.h"
 #include "lcd_drive.h"
 #include "asm/clock.h"
 #include "asm/wdt.h"
@@ -19,8 +18,8 @@ static struct lcd_spi_platform_data *spi_dat = NULL;
 #if (LCD_PUSH_MODE == SPI)
 static spi_hardware_info spi1_p_data = {
     .port = {
-        IO_PORTC_04, //clk any io
-        IO_PORTC_05, //do any io
+        IO_PORTC_01, //clk any io
+        IO_PORTC_00, //do any io
         -1, //di any io
         -1,
         -1,
@@ -37,10 +36,10 @@ static spi_hardware_info spi1_p_data = {
 };
 
 const static struct lcd_spi_platform_data lcd_spi_data = {
-    .pin_reset	= IO_PORTC_02,
-    .pin_rs	= IO_PORTC_01,
-    .pin_cs	= IO_PORTC_03,
-    .pin_bl     = IO_PORTC_00,
+    .pin_reset	= IO_PORTC_11,
+    .pin_rs	= IO_PORTC_02,
+    .pin_cs	= IO_PORTD_02,
+    .pin_bl     = IO_PORTA_08,
     .spi_cfg	= HW_SPI1,
     .spi_pdata  = &spi1_p_data,
 };
@@ -130,7 +129,7 @@ static void spi_init(spi_hardware_info *spi_info)
 #if LCD_SPI_INTERRUPT_ENABLE
     // 配置中断优先级，中断函数
     /* spi_set_ie(spi_cfg, 1); */
-    request_irq(IRQ_SPI_IDX, IRQ_SPI1_PRIORITY, spi_isr, 0);
+    request_irq(IRQ_SPI_IDX, 3, spi_isr, 0);
 #endif
 }
 
@@ -338,6 +337,7 @@ int lcd_backlight_ctrl(u8 on)
     if (first_power_on) {
         log_info("first_power_on\n");
         lcd_clear_screen(0x0000);
+        mdelay(30);
         first_power_on = false;
     }
 
@@ -451,6 +451,16 @@ u16 lcd_get_screen_height()
     return __this->lcd_height;
 }
 
+void lcd_set_screen_width(u16 width)
+{
+    __this->lcd_width = width;
+}
+
+void lcd_set_screen_height(u16 height)
+{
+    __this->lcd_height = height;
+}
+
 void lcd_fill_rect(u16 xs, u16 xe, u16 ys, u16 ye, u16 color)
 {
     u16 i, j;
@@ -463,4 +473,68 @@ void lcd_fill_rect(u16 xs, u16 xe, u16 ys, u16 ye, u16 color)
     }
 }
 
+void lcd_drawpoint(u16 x, u16 y, u16 color)
+{
+    lcd_set_draw_area(x, x, y, y);
+    __this->WriteData(color >> 8);
+    __this->WriteData(color);
+}
+
+void lcd_draw_line(u16 xs, u16 ys, u16 xe, u16 ye, u16 color)
+{
+    u32 e, f, i, j, g, flag;
+    flag = 0;
+    if (xe > xs) {
+        e = xe - xs;
+    } else {
+        e = xs - xe;
+        flag |= 0x01;
+    }
+    if (ye > ys) {
+        f = ye - ys;
+    } else {
+        f = ys - ye;
+        flag |= 0x02;
+    }
+    if (f > e) {
+        g = f;
+        f = e;
+        e = g;
+        flag |= 0x04;
+    }
+    j = 0;
+    for (i = 0; i < e + 1; i++) {
+        switch (flag & 0x07) {
+        case 0:
+            lcd_drawpoint(xs + i, ys + j, color);
+            break;
+        case 1:
+            lcd_drawpoint(xs - i, ys + j, color);
+            break;
+        case 2:
+            lcd_drawpoint(xs + i, ys - j, color);
+            break;
+        case 3:
+            lcd_drawpoint(xs - i, ys - j, color);
+            break;
+        case 4:
+            lcd_drawpoint(xs + j, ys + i, color);
+            break;
+        case 5:
+            lcd_drawpoint(xs - j, ys + i, color);
+            break;
+        case 6:
+            lcd_drawpoint(xs + j, ys - i, color);
+            break;
+        case 7:
+            lcd_drawpoint(xs - j, ys - i, color);
+            break;
+        default:
+            break;
+        }
+        if (e * (2 * j + 1) < 2 * f * (i + 1)) {
+            j++;
+        }
+    }
+}
 

@@ -14,8 +14,9 @@
 #include "event.h"
 #include "gpio.h"
 
+#define LOG_TAG_CONST   BAT
+#define LOG_TAG		    "[BATTERY]"
 #include "debug.h"
-#define LOG_TAG		"[BATTERY]"
 
 struct _battery_info {
     u8 battery_lvl; 	//供电电源电量
@@ -141,7 +142,11 @@ enum battery_state battery_init(void)
     u16 battery_volt;
     enum charge_state state = get_battery_charge_state();
 
-    battery_volt = battery_get_voltage();
+    if (TCFG_BAT_AD_CHANNEL == AD_ANA_PMU_CH_VPWR_DIV_4) {
+        battery_volt = adc_get_voltage_by_blocking(TCFG_BAT_AD_CHANNEL, 8) * 4;
+    } else {
+        battery_volt = adc_get_voltage_by_blocking(TCFG_BAT_AD_CHANNEL, 8) * 3;
+    }
     __this->battery_lvl = cal_battery_lvl(battery_volt);
     /* log_info("init volt: %dmV, lvl: %d", battery_volt, __this->battery_lvl); */
 

@@ -8,13 +8,12 @@
 #define LOG_TAG         "[MCPWM]"
 #include "debug.h"
 
-#define MCPWM_TEST_ENABLE 0 //测试使能
-
 #define MCPWM_CLK   clk_get("mcpwm")
 DEFINE_SPINLOCK(mcpwm_lock);
 
 static struct mcpwm_info_t *mcpwm_info[MCPWM_NUM_MAX] = {NULL};
 
+AT(.volatile_ram_code)
 static MCPWM_TIMERx_REG *mcpwm_get_timerx_reg(mcpwm_ch_type ch)
 {
     ASSERT((u32)ch < MCPWM_CH_MAX, "func:%s(), line:%d\n", __func__, __LINE__);
@@ -23,6 +22,7 @@ static MCPWM_TIMERx_REG *mcpwm_get_timerx_reg(mcpwm_ch_type ch)
     return reg;
 }
 
+AT(.volatile_ram_code)
 static MCPWM_CHx_REG *mcpwm_get_chx_reg(mcpwm_ch_type ch)
 {
     ASSERT((u32)ch < MCPWM_CH_MAX, "func:%s(), line:%d\n", __func__, __LINE__);
@@ -30,38 +30,6 @@ static MCPWM_CHx_REG *mcpwm_get_chx_reg(mcpwm_ch_type ch)
     reg = (MCPWM_CHx_REG *)(MCPWM_CH_BASE_ADDR + ch * MCPWM_CH_OFFSET);
     return reg;
 }
-
-/* static u32 old_mcpwm_clk = 0; */
-/* static void clock_critical_enter(void) */
-/* { */
-/*     old_mcpwm_clk = clk_get("mcpwm"); */
-/* } */
-/* static void clock_critical_exit(void) */
-/* { */
-/*     u32 new_mcpwm_clk = clk_get("mcpwm"); */
-/*     if (new_mcpwm_clk == old_mcpwm_clk) { */
-/*         return; */
-/*     } */
-/*     MCPWM_CHx_REG *ch_reg = NULL; */
-/*     MCPWM_TIMERx_REG *timer_reg = NULL; */
-/*     for (u8 ch = 0; ch < MCPWM_CH_MAX; ch++) { */
-/*         ch_reg = mcpwm_get_chx_reg(ch); */
-/*         timer_reg = mcpwm_get_timerx_reg(ch); */
-/*         if (ch_reg->ch_con0 & (BIT(MCPWM_CH_H_EN) | BIT(MCPWM_CH_L_EN))) { */
-/*             spin_lock(&mcpwm_lock); */
-/*             if (new_mcpwm_clk > old_mcpwm_clk) { */
-/*                 timer_reg->tmr_pr = timer_reg->tmr_pr * (new_mcpwm_clk / old_mcpwm_clk); */
-/*                 ch_reg->ch_cmpl = ch_reg->ch_cmpl * (new_mcpwm_clk / old_mcpwm_clk); */
-/*             } else { */
-/*                 timer_reg->tmr_pr = timer_reg->tmr_pr / (old_mcpwm_clk / new_mcpwm_clk); */
-/*                 ch_reg->ch_cmpl = ch_reg->ch_cmpl / (old_mcpwm_clk / new_mcpwm_clk); */
-/*             } */
-/*             ch_reg->ch_cmph = ch_reg->ch_cmpl; */
-/*             spin_unlock(&mcpwm_lock); */
-/*         } */
-/*     } */
-/* } */
-/* CLOCK_CRITICAL_HANDLE_REG(mcpwm, clock_critical_enter, clock_critical_exit) */
 
 static void mcpwm_reg_info_dump(int mcpwm_cfg_id)
 {
@@ -116,7 +84,12 @@ static void mcpwm_cfg_info_load(int mcpwm_cfg_id)
 
     u16 ch_con0 = 0;
     u16 ch_con1 = 0;
-    if (mcpwm_info[id]->cfg.complementary_en) {            //是否互补
+
+    if (mcpwm_info[id]->cfg.dten) {
+        ch_con0 |= BIT(MCPWM_CH_DTEN) | mcpwm_info[id]->cfg.dtpr << MCPWM_CH_DTPR | mcpwm_info[id]->cfg.dtckps << MCPWM_CH_DTCKPS;
+    }
+
+    if (mcpwm_info[id]->cfg.complementary_en && (!mcpwm_info[id]->cfg.dten)) {            //是否互补
         ch_con0 &= ~(BIT(MCPWM_CH_L_INV) | BIT(MCPWM_CH_H_INV));
         ch_con0 |= BIT(MCPWM_CH_L_INV); //L_INV
     } else {
@@ -165,6 +138,7 @@ static void mcpwm_cfg_info_load(int mcpwm_cfg_id)
     }
 
     spin_lock(&mcpwm_lock);
+    ch_con0 |= 0b11 << MCPWM_CH_CMP_LD;
     ch_reg->ch_con0 = ch_con0;
     ch_reg->ch_con1 = ch_con1;
     spin_unlock(&mcpwm_lock);
@@ -191,6 +165,16 @@ int mcpwm_init(struct mcpwm_config *mcpwm_cfg)
         log_info("mcpwm_config_id is null!!!\n");
         return cfg_id;
     }
+
+    if (mcpwm_cfg->ofie) {
+        timer_reg->tmr_con |= BIT(MCPWM_TMR_OFTE);
+    }
+
+    if (mcpwm_cfg->ufie) {
+        timer_reg->tmr_con |= BIT(MCPWM_TMR_UFIE);
+    }
+
+    timer_reg->tmr_cnt = 0;
 
     mcpwm_info[cfg_id]->ch_reg = ch_reg;
     mcpwm_info[cfg_id]->timer_reg = timer_reg;
@@ -230,8 +214,8 @@ void mcpwm_deinit(int mcpwm_cfg_id)
     JL_MCPWM->MCPWM_CON0 = mcpwm_con;
     spin_unlock(&mcpwm_lock);
     gpio_disable_function(IO_PORT_SPILT(mcpwm_info[mcpwm_cfg_id]->cfg.h_pin), PORT_FUNC_MCPWM0_H + 2 * ch);
-    gpio_disable_function(IO_PORT_SPILT(mcpwm_info[mcpwm_cfg_id]->cfg.h_pin), PORT_FUNC_MCPWM0_L + 2 * ch);
-    if (mcpwm_info[id]->cfg.detect_port < MCPWM_FPIN_NONE) { //需要开启故障保护功能
+    gpio_disable_function(IO_PORT_SPILT(mcpwm_info[mcpwm_cfg_id]->cfg.l_pin), PORT_FUNC_MCPWM0_L + 2 * ch);
+    if (mcpwm_info[id]->cfg.detect_port < MCPWM_FPIN_NONE) { //有故障保护功能
         if (mcpwm_info[id]->cfg.detect_port == MCPWM_FPIN_IO_PORTC_11) {
             gpio_set_mode(IO_PORT_SPILT(IO_PORTC_11), PORT_HIGHZ);
         }
@@ -240,7 +224,7 @@ void mcpwm_deinit(int mcpwm_cfg_id)
         spin_unlock(&mcpwm_lock);
     }
     free(mcpwm_info[mcpwm_cfg_id]);
-    memset(mcpwm_info[mcpwm_cfg_id], 0, sizeof(struct mcpwm_info_t));
+    mcpwm_info[mcpwm_cfg_id] = NULL;
 }
 
 void mcpwm_start(int mcpwm_cfg_id)
@@ -248,6 +232,7 @@ void mcpwm_start(int mcpwm_cfg_id)
     ASSERT(mcpwm_info[mcpwm_cfg_id] != NULL, "func:%s(), line:%d\n", __func__, __LINE__);
     int id = mcpwm_cfg_id;
     u32 ch = (u32)mcpwm_info[id]->cfg.ch;
+    MCPWM_TIMERx_REG *timer_reg = mcpwm_get_timerx_reg(ch);
     mcpwm_cfg_info_load(id);
     u32 mcpwm_con = JL_MCPWM->MCPWM_CON0;
     asm("csync");
@@ -256,8 +241,30 @@ void mcpwm_start(int mcpwm_cfg_id)
     mcpwm_con |= BIT(ch + MCPWM_CON_PWM_EN);
     spin_lock(&mcpwm_lock);
     JL_MCPWM->MCPWM_CON0 = mcpwm_con;
-    spin_unlock(&mcpwm_lock);
+    timer_reg->tmr_cnt = 0;
     mcpwm_reg_info_dump(id);
+    spin_unlock(&mcpwm_lock);
+}
+
+void mcpwm_mux_start(u8 mcpwm_cfg_id_mux)
+{
+    for (u8 i = 0; i < 8; i++) {
+        if (mcpwm_cfg_id_mux & BIT(i)) {
+            ASSERT(mcpwm_info[i] != NULL, "func:%s(), line:%d\n", __func__, __LINE__);
+            int id = i;
+            u32 ch = (u32)mcpwm_info[id]->cfg.ch;
+            MCPWM_TIMERx_REG *timer_reg = mcpwm_get_timerx_reg(ch);
+            mcpwm_cfg_info_load(id);
+            u32 mcpwm_con = JL_MCPWM->MCPWM_CON0;
+            asm("csync");
+            mcpwm_con |= BIT(ch + MCPWM_CON_PWM_EN);
+            spin_lock(&mcpwm_lock);
+            JL_MCPWM->MCPWM_CON0 = mcpwm_con;
+            timer_reg->tmr_cnt = 0;
+            spin_unlock(&mcpwm_lock);
+        }
+    }
+    JL_MCPWM->MCPWM_CON0 |= (mcpwm_cfg_id_mux << MCPWM_CON_TMR_EN);
 }
 
 void mcpwm_pause(int mcpwm_cfg_id)
@@ -265,15 +272,19 @@ void mcpwm_pause(int mcpwm_cfg_id)
     int id = mcpwm_cfg_id;
     u32 ch = (u32)mcpwm_info[id]->cfg.ch;
     u32 mcpwm_con = JL_MCPWM->MCPWM_CON0;
+    MCPWM_CHx_REG *ch_reg = mcpwm_get_chx_reg(ch);
     asm("csync");
     mcpwm_con &= ~BIT(ch + MCPWM_CON_PWM_EN);
     mcpwm_con &= ~BIT(ch + MCPWM_CON_TMR_EN);
+    ch_reg->ch_con1 &= ~BIT(MCPWM_CH_INTEN); //关闭故障保护输入IE使能
     /* if ((JL_MCPWM->MCPWM_CON0 & 0xff) == 0) { */
     /*     mcpwm_con &= ~BIT(MCPWM_CON_CLK_EN); */
     /* } */
     spin_lock(&mcpwm_lock);
     JL_MCPWM->MCPWM_CON0 = mcpwm_con;
     spin_unlock(&mcpwm_lock);
+    gpio_disable_function(IO_PORT_SPILT(mcpwm_info[mcpwm_cfg_id]->cfg.h_pin), PORT_FUNC_MCPWM0_H + 2 * ch);
+    gpio_disable_function(IO_PORT_SPILT(mcpwm_info[mcpwm_cfg_id]->cfg.l_pin), PORT_FUNC_MCPWM0_L + 2 * ch);
 }
 
 void mcpwm_resume(int mcpwm_cfg_id)
@@ -327,6 +338,35 @@ void mcpwm_set_frequency(int mcpwm_cfg_id, mcpwm_aligned_mode_type align, u32 fr
     spin_unlock(&mcpwm_lock);
 }
 
+AT(.volatile_ram_code)
+void mcpwm_set_duty_by_cnt(int mcpwm_cfg_id, u16 duty)
+{
+    ASSERT(mcpwm_info[mcpwm_cfg_id] != NULL, "func:%s(), line:%d\n", __func__, __LINE__);
+    int id = mcpwm_cfg_id;
+    u32 ch = (u32)mcpwm_info[id]->cfg.ch;
+    MCPWM_TIMERx_REG *timer_reg = mcpwm_get_timerx_reg(ch);
+    MCPWM_CHx_REG *ch_reg = mcpwm_get_chx_reg(ch);
+
+    u16 ch_cmph = 0;
+    u16 ch_cmpl = 0;
+    u16 tmr_con = timer_reg->tmr_con;
+    u16 tmr_pr = timer_reg->tmr_pr;
+    asm("csync");
+
+    spin_lock(&mcpwm_lock);
+    if (duty >= tmr_pr) {
+        duty = tmr_pr;
+    }
+
+    ch_cmpl = duty;
+    ch_cmph = ch_cmpl;
+
+    ch_reg->ch_cmph = ch_cmph;
+    ch_reg->ch_cmpl = ch_cmpl;
+    timer_reg->tmr_con = tmr_con;
+    spin_unlock(&mcpwm_lock);
+}
+
 void mcpwm_set_duty(int mcpwm_cfg_id, u16 duty)
 {
     ASSERT(mcpwm_info[mcpwm_cfg_id] != NULL, "func:%s(), line:%d\n", __func__, __LINE__);
@@ -337,7 +377,6 @@ void mcpwm_set_duty(int mcpwm_cfg_id, u16 duty)
 
     u16 ch_cmph = 0;
     u16 ch_cmpl = 0;
-    u16 tmr_cnt = 0;
     u16 tmr_con = timer_reg->tmr_con;
     u16 tmr_pr = timer_reg->tmr_pr;
     asm("csync");
@@ -345,20 +384,15 @@ void mcpwm_set_duty(int mcpwm_cfg_id, u16 duty)
     ch_cmpl = tmr_pr * duty / 10000;
     /* printf("---%d---%d---%d\n", ch_cmpl, tmr_pr, duty); */
     ch_cmph = ch_cmpl;
-    tmr_cnt = 0;
-    /* tmr_con |= 0b01; */
-    if (duty == 10000) {
-        tmr_cnt = 0;
-        tmr_con &= ~(0b11);
-    } else if (duty == 0) {
-        tmr_cnt = ch_cmpl;
-        tmr_con &= ~(0b11);
-    }
 
     spin_lock(&mcpwm_lock);
+    if (duty >= 10000) {
+        timer_reg->tmr_cnt = 0;
+    } else if (duty == 0) {
+        timer_reg->tmr_cnt = ch_cmpl;
+    }
     ch_reg->ch_cmph = ch_cmph;
     ch_reg->ch_cmpl = ch_cmpl;
-    timer_reg->tmr_cnt = tmr_cnt;
     timer_reg->tmr_con = tmr_con;
     spin_unlock(&mcpwm_lock);
 }
@@ -373,58 +407,11 @@ void mcpwm_fpnd_clr(u32 ch)
     /* mcpwm_con |= BIT(MCPWM_CON_CLK_EN); */
     mcpwm_con |= BIT(ch + MCPWM_CON_TMR_EN);
     mcpwm_con |= BIT(ch + MCPWM_CON_PWM_EN);
-    ch_con1 |= BIT(MCPWM_CH_FCLR) | BIT(MCPWM_CH_INTEN);
+    ch_con1 |= BIT(MCPWM_CH_FCLR);
     spin_lock(&mcpwm_lock);
     JL_MCPWM->MCPWM_CON0 = mcpwm_con;
     ch_reg->ch_con1 = ch_con1;
     spin_unlock(&mcpwm_lock);
 }
 
-
-
-#if MCPWM_TEST_ENABLE
-static void usr_mcpwm_detect_test_func(u32 ch)
-{
-    log_info("usr ch %d\n", ch);
-    mcpwm_fpnd_clr(ch); //检测到故障，手动清PND恢复
-}
-void mcpwm_test(void)
-{
-
-    struct mcpwm_config  usr_mcpwm_cfg;
-
-    usr_mcpwm_cfg.ch = MCPWM_CH0;                        //通道号
-    usr_mcpwm_cfg.aligned_mode = MCPWM_EDGE_ALIGNED;         //边沿对齐
-    usr_mcpwm_cfg.frequency = 1000;                            //1KHz
-    usr_mcpwm_cfg.duty = 5000;                                 //占空比50%
-    usr_mcpwm_cfg.h_pin = IO_PORTA_09;                         //任意引脚
-    usr_mcpwm_cfg.l_pin = IO_PORTA_10;                                  //任意引脚,不需要就填-1
-    usr_mcpwm_cfg.complementary_en = 0;                        //两个引脚的波形, 0: 同步,  1: 互补，互补波形的占空比体现在H引脚上
-    usr_mcpwm_cfg.detect_port = MCPWM_FPIN_IO_PORTC_11;
-    usr_mcpwm_cfg.edge = MCPWM_EDGE_FAILL;
-    usr_mcpwm_cfg.irq_cb = usr_mcpwm_detect_test_func;
-    usr_mcpwm_cfg.irq_priority = 1;                 //优先级默认为1
-    int ch0_id0 = mcpwm_init(&usr_mcpwm_cfg);
-    mcpwm_start(ch0_id0);
-
-    /* usr_mcpwm_cfg.ch = MCPWM_CH1;                        //通道号 */
-    /* usr_mcpwm_cfg.aligned_mode = MCPWM_EDGE_ALIGNED;         //边沿对齐 */
-    /* usr_mcpwm_cfg.frequency = 2000;                            //1KHz */
-    /* usr_mcpwm_cfg.duty = 5000;                                 //占空比50% */
-    /* usr_mcpwm_cfg.h_pin = IO_PORTA_11;                         //任意引脚 */
-    /* usr_mcpwm_cfg.l_pin = IO_PORTA_12;                                  //任意引脚,不需要就填-1 */
-    /* usr_mcpwm_cfg.complementary_en = 1;                        //两个引脚的波形, 0: 同步,  1: 互补，互补波形的占空比体现在H引脚上 */
-    /* usr_mcpwm_cfg.detect_port = MCPWM_FPIN_NONE; */
-    /* usr_mcpwm_cfg.edge = MCPWM_EDGE_DEFAULT; */
-    /* usr_mcpwm_cfg.irq_cb = NULL;//usr_mcpwm_detect_test_func; */
-    /* usr_mcpwm_cfg.irq_priority = 1;                 //优先级默认为1 */
-    /* int ch1_id0 = mcpwm_init(&usr_mcpwm_cfg); */
-    /* mcpwm_start(ch1_id0); */
-
-    /* extern void wdt_clear(); */
-    /* while (1) { */
-    /*     wdt_clear(); */
-    /* } */
-}
-#endif
 

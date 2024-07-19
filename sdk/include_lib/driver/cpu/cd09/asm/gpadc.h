@@ -2,8 +2,9 @@
 #define  __GPADC_H__
 
 #include "generic/typedef.h"
+#include "asm/includes.h"
 
-#define DMA_CONTI_BUF_LEN	(600) //DMA单通道模式采集x个点起一次中断
+#define DMA_CONTI_BUF_LEN	(1200) //DMA单通道模式采集x个点起一次中断
 
 //ADC采样数据位宽
 #define ADC_SEL_6_BIT   (0x0)
@@ -56,18 +57,18 @@
 #define ADC_PMU_CH_DVDD         (0b1011)
 #define ADC_PMU_CH_WVDD         (0b1101)
 
-#define ADC_DIFF_CH_SP_PA2_SN_PA3	(0x01) //ADC_DIFF_1
-#define ADC_DIFF_CH_SP_PA2_SN_PA4	(0x02) //ADC_DIFF_2
-#define ADC_DIFF_CH_SP_PA2_SN_PA5	(0x03) //ADC_DIFF_3
-#define ADC_DIFF_CH_SP_PA3_SN_PA2	(0x10) //ADC_DIFF_4
-#define ADC_DIFF_CH_SP_PA3_SN_PA4	(0x12) //ADC_DIFF_6
-#define ADC_DIFF_CH_SP_PA3_SN_PA5	(0x13) //ADC_DIFF_7
-#define ADC_DIFF_CH_SP_PA4_SN_PA2	(0x20) //ADC_DIFF_8
-#define ADC_DIFF_CH_SP_PA4_SN_PA3	(0x21) //ADC_DIFF_9
-#define ADC_DIFF_CH_SP_PA4_SN_PA5	(0x23) //ADC_DIFF_11
-#define ADC_DIFF_CH_SP_PA5_SN_PA2	(0x30) //ADC_DIFF_12
-#define ADC_DIFF_CH_SP_PA5_SN_PA3	(0x31) //ADC_DIFF_13
-#define ADC_DIFF_CH_SP_PA5_SN_PA4	(0x32) //ADC_DIFF_14
+#define ADC_DIFF_CH_SP_PA3_SN_PA2	(0x01) //ADC_DIFF_1
+#define ADC_DIFF_CH_SP_PA4_SN_PA2	(0x02) //ADC_DIFF_2
+#define ADC_DIFF_CH_SP_PA5_SN_PA2	(0x03) //ADC_DIFF_3
+#define ADC_DIFF_CH_SP_PA2_SN_PA3	(0x10) //ADC_DIFF_4
+#define ADC_DIFF_CH_SP_PA4_SN_PA3	(0x12) //ADC_DIFF_6
+#define ADC_DIFF_CH_SP_PA5_SN_PA3	(0x13) //ADC_DIFF_7
+#define ADC_DIFF_CH_SP_PA2_SN_PA4	(0x20) //ADC_DIFF_8
+#define ADC_DIFF_CH_SP_PA3_SN_PA4	(0x21) //ADC_DIFF_9
+#define ADC_DIFF_CH_SP_PA5_SN_PA4	(0x23) //ADC_DIFF_11
+#define ADC_DIFF_CH_SP_PA2_SN_PA5	(0x30) //ADC_DIFF_12
+#define ADC_DIFF_CH_SP_PA3_SN_PA5	(0x31) //ADC_DIFF_13
+#define ADC_DIFF_CH_SP_PA4_SN_PA5	(0x32) //ADC_DIFF_14
 #define ADC_DIFF_CH_VB				(0x44)
 
 #define AD_HADC_TEST     (0x0<<16)
@@ -77,6 +78,11 @@
 #define AD_PLL_TEST      (0x5<<16)
 #define AD_IO_TEST       (0xe<<16)
 #define AD_DIFF_TEST     (0xf<<16)
+
+/*
+ * 差分通道采集回来的电压V_DIFF=(VIP-VIN)/2+VCM
+ * VIP为P端电压 VIN为N端电压 VCM为IOVDD/2
+ */
 
 enum AD_CH {
     //ANA通道（模拟通道只支持CPU采集，不支持DMA采集）
@@ -111,28 +117,30 @@ enum AD_CH {
     AD_CH_PA7,
 
     //DIFF通道（支持CPU采集和DMA采集）
-    AD_DIFF_CH_SP_PA2_SN_PA3 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA2_SN_PA3),
-    AD_DIFF_CH_SP_PA2_SN_PA4,
-    AD_DIFF_CH_SP_PA2_SN_PA5,
     AD_DIFF_CH_SP_PA3_SN_PA2 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA3_SN_PA2),
-    AD_DIFF_CH_SP_PA3_SN_PA4 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA3_SN_PA4),
-    AD_DIFF_CH_SP_PA3_SN_PA5,
-    AD_DIFF_CH_SP_PA4_SN_PA2 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA4_SN_PA2),
-    AD_DIFF_CH_SP_PA4_SN_PA3,
-    AD_DIFF_CH_SP_PA4_SN_PA5 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA4_SN_PA5),
-    AD_DIFF_CH_SP_PA5_SN_PA2 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA5_SN_PA2),
+    AD_DIFF_CH_SP_PA4_SN_PA2,
+    AD_DIFF_CH_SP_PA5_SN_PA2,
+    AD_DIFF_CH_SP_PA2_SN_PA3 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA2_SN_PA3),
+    AD_DIFF_CH_SP_PA4_SN_PA3 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA4_SN_PA3),
     AD_DIFF_CH_SP_PA5_SN_PA3,
-    AD_DIFF_CH_SP_PA5_SN_PA4,
+    AD_DIFF_CH_SP_PA2_SN_PA4 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA2_SN_PA4),
+    AD_DIFF_CH_SP_PA3_SN_PA4,
+    AD_DIFF_CH_SP_PA5_SN_PA4 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA5_SN_PA4),
+    AD_DIFF_CH_SP_PA2_SN_PA5 = (AD_DIFF_TEST | ADC_DIFF_CH_SP_PA2_SN_PA5),
+    AD_DIFF_CH_SP_PA3_SN_PA5,
+    AD_DIFF_CH_SP_PA4_SN_PA5,
     AD_DIFF_CH_VB = (AD_DIFF_TEST | ADC_DIFF_CH_VB),
 };
 
 #define ADC_CHANNEL_SEL(ch)         P33_CON_SET(P3_PMU_ADC0, 0, 4, ch)
+
 #define VBG_BUFFER_EN(en)			p33_fast_access(P3_PMU_ADC0, BIT(4), en)
 #define VBG_TEST_EN(en)				p33_fast_access(P3_PMU_ADC0, BIT(5), en)
+#define VBG_BUFFER_AND_TEST_EN(en)  p33_fast_access(P3_PMU_ADC0, BIT(4)|BIT(5), en)
+
 #define PMU_TOADC_EN(en)			p33_fast_access(P3_PMU_ADC1, BIT(1), en)
 #define PMU_DET_OE(en)				p33_fast_access(P3_PMU_ADC1, BIT(0), en)
-
-
+#define PMU_TOADC_AND_DET_EN(en)    p33_fast_access(P3_PMU_ADC1, BIT(0)|BIT(1), en)
 
 enum {
     VBG_TEST_SEL_WBG04,

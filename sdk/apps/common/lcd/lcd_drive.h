@@ -1,15 +1,17 @@
 #ifndef __SPI_LCD_DRIVER_H
 #define __SPI_LCD_DRIVER_H
 
-#include "asm/spi.h"
+#include "spi.h"
 
 #define SPI		0
 #define PAP		1
 #define LCD_PUSH_MODE 	SPI //驱动方式
 //屏幕驱动
-#define TCFG_LCD_SPI_ST7735V_ENABLE         1
-#define TCFG_LCD_SPI_ST7789V_ENABLE         0
-#define TCFG_LCD_PAP_SPI_ST7789V_ENABLE     0
+#define TCFG_LCD_SPI_ST7735V_128X128_ENABLE         0
+#define TCFG_LCD_SPI_ST7735V_80X160_ENABLE          1
+#define TCFG_LCD_SPI_ST7789V_ENABLE                 0
+#define TCFG_LCD_PAP_SPI_ST7789V_240X240_ENABLE     0
+#define TCFG_LCD_PAP_SPI_ST7789V_240X320_ENABLE     0
 
 #if (LCD_PUSH_MODE == SPI)
 #define TCFG_TFT_LCD_DEV_SPI_HW_NUM	    1
@@ -145,8 +147,12 @@ int lcd_backlight_ctrl(u8 on);
 int lcd_clear_screen(u16 color);
 u16 lcd_get_screen_width();
 u16 lcd_get_screen_height();
+void lcd_set_screen_width(u16 width);
+void lcd_set_screen_height(u16 height);
 void lcd_fill_rect(u16 xs, u16 xe, u16 ys, u16 ye, u16 color);
 void lcd_st7735_set_direction(enum LCD_DIRECTION dir);
+void lcd_drawpoint(u16 x, u16 y, u16 color);
+void lcd_draw_line(u16 xs, u16 ys, u16 xe, u16 ye, u16 color);
 
 #endif
 

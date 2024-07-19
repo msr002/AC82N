@@ -18,6 +18,7 @@
                 "${workspaceFolder}/include_lib/driver/device",
                 "${workspaceFolder}/include_lib/driver/cpu",
                 "${workspaceFolder}/include_lib/driver/cpu/cd09",
+                "${workspaceFolder}/include_lib/driver/cpu/periph",
                 "${workspaceFolder}/include_lib/system",
                 "${workspaceFolder}/include_lib/system/generic",
                 "${workspaceFolder}/include_lib/system/device",

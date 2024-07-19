@@ -1,11 +1,11 @@
 #include "app_config.h"
-#include "asm/spi.h"
+#include "spi.h"
 #include "lcd_drive.h"
 #include "asm/clock.h"
 #include "asm/pap.h"
 #include "gpio.h"
 
-#if TCFG_LCD_PAP_SPI_ST7789V_ENABLE
+#if TCFG_LCD_PAP_SPI_ST7789V_240X240_ENABLE
 
 #define LOG_TAG_CONST   LCD
 #define LOG_TAG         "[LCD_PAP]"

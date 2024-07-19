@@ -84,6 +84,8 @@ static const u8 sMassDescriptor[] = {  //<Interface & Endpoint Descriptor
 #define     CPU_NAME    'B','R','2','7'
 #elif defined(CONFIG_CPU_BR29)
 #define     CPU_NAME    'B','R','2','9'
+#elif defined(CONFIG_CPU_CD09)
+#define     CPU_NAME    'C','D','0','9'
 #else
 #define     CPU_NAME    'U','K','N','W'
 /* #error "not define cpu name" */
@@ -174,11 +176,15 @@ inline static u8 __get_max_msd_dev()
     cnt++;
 #endif
 
-#if TCFG_NANDFLASH_DEV_ENABLE
+#if defined(TCFG_MSFC_DEV_ENABLE) && TCFG_MSFC_DEV_ENABLE
     cnt++;
 #endif
 
-#if TCFG_VIR_UDISK_ENABLE
+#if defined(TCFG_NANDFLASH_DEV_ENABLE) && TCFG_NANDFLASH_DEV_ENABLE
+    cnt++;
+#endif
+
+#if defined(TCFG_VIR_UDISK_ENABLE) && TCFG_VIR_UDISK_ENABLE
     cnt++;
 #endif
     if (!cnt) {

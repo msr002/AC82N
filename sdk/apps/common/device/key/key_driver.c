@@ -1,5 +1,9 @@
 #include "system/includes.h"
 #include "key_driver.h"
+#include "iokey.h"
+#include "adkey.h"
+#include "irkey.h"
+#include "touch_key.h"
 #include "app_config.h"
 
 #define LOG_TAG_CONST       KEY
@@ -135,28 +139,24 @@ _scan_end:
 void key_driver_init(void)
 {
 #if ((defined TCFG_IOKEY_ENABLE) && (TCFG_IOKEY_ENABLE))
-    extern struct key_driver_para iokey_scan_para;
     if (iokey_init() == 0) {
         usr_timer_add((void *)&iokey_scan_para, key_driver_scan, iokey_scan_para.scan_time, 0);
     }
 #endif
 
 #if ((defined TCFG_ADKEY_ENABLE) && (TCFG_ADKEY_ENABLE))
-    extern struct key_driver_para adkey_scan_para;
     if (adkey_init() == 0) {
         usr_timer_add((void *)&adkey_scan_para, key_driver_scan, adkey_scan_para.scan_time, 0);
     }
 #endif
 
 #if ((defined TCFG_IRKEY_ENABLE) && (TCFG_IRKEY_ENABLE))
-    extern struct key_driver_para irkey_scan_para;
     if (irkey_init() == 0) {
         usr_timer_add((void *)&irkey_scan_para, key_driver_scan, irkey_scan_para.scan_time, 0);
     }
 #endif
 
 #if ((defined TCFG_TOUCH_KEY_ENABLE) && (TCFG_TOUCH_KEY_ENABLE))
-    extern struct key_driver_para touch_key_scan_para;
     if (touch_key_init() == 0) {
         usr_timer_add((void *)&touch_key_scan_para, key_driver_scan, touch_key_scan_para.scan_time, 0);
     }

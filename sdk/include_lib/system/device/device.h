@@ -5,6 +5,13 @@
 #include "atomic.h"
 #include "ioctl_cmds.h"
 
+#define __SFC_NANE          "sfc"
+#define __MSFC_NANE         "msfc"
+#define __EXT_FLASH_BULK    "ext_flsh_bulk"
+#define __EXT_FLASH_BYTE    "ext_flsh_byte"
+#define __OTG               "otg"
+#define __UDISK             "udisk0"
+
 struct dev_node;
 struct device;
 
@@ -56,9 +63,12 @@ int dev_byte_write(void *_device, void *buf, u32 offset, u32 len);
 int dev_bulk_read(void *_device, void *buf, u32 sector, u32 sector_num);
 int dev_bulk_write(void *_device, void *buf, u32 sector, u32 sector_num);
 struct dev_node_mg *set_device_node(struct dev_node *node_start, struct dev_node *node_end);
-
-
 int device_status_emit(const char *device_name, const u8 status);
+
+extern const struct device_operations norflash_dev_ops;//支持512byte为单位读写
+extern const struct device_operations norfs_dev_ops;//支持1byte为单位读写
+extern const struct device_operations msfc_dev_ops;//支持512byte为单位读写
+
 #endif
 
 

@@ -3,6 +3,8 @@
 
 #include "typedef.h"
 
+#define HADC_NORMAL_DMA_POINTS  20
+
 //avddcp使用模式
 enum avddcp_mode_sel {
     AVDDCP_MODE_SEL_NORMAL, //正常升压
@@ -378,6 +380,12 @@ extern void hadc_pa_config(u8 en, u8 cmp_en, enum hadc_pa_muxp_sel muxp, enum ha
  * @note    切换通道时,应先关闭再切通道
  */
 extern void hadc_vbim_config(u8 en, enum hadc_vbim_chl_sel chl);
+
+/*
+ * @brief   关闭HADC所有模拟信号
+ * @note    需要省功耗时调用
+ */
+extern void hadc_analog_all_off(void);
 
 #endif
 

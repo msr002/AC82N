@@ -13,50 +13,66 @@
 #include "vm.h"
 #include "asm/sfc_norflash_api.h"
 #include "power/power_api.h"
+#include "app_main.h"
 
 #define LOG_TAG_CONST       SETUP
 #define LOG_TAG             "[SETUP]"
 #include "debug.h"
 
-struct maskrom_argv {
-    void (*pchar)(char);
-    void (*exp_hook)(u32 *);
-    void (*local_irq_enable)();
-    void (*local_irq_disable)();
-    int (*flt)(char **, char *, double, int, int, char, int);
-};
-
-extern void app_main(void);
-extern void exception_irq_handler(void);
-extern void mask_init(const struct maskrom_argv *argv);
-extern int flt(char **str, char *end, double num, int size, int precision, char fmt, int flags);
-extern void get_wakeup_source(void);
-/* extern void get_vir_rtc_status(void); */
-
 u32 stack_magic[4] AT(.stack_magic);
 u32 stack_magic0[4] AT(.stack_magic0);
 BOOT_INFO boot_info AT(.boot_info);
+
+//注册中断时,在该表上查到对应中断优先级,则使用表里面配置的,否则使用注册接口传入的优先级参数
+//中断优先级设置0 ~7
+static const struct irq_info irq_index_2_priority_table[] = {
+    {IRQ_TICK_TMR_IDX,          1},
+    {IRQ_TIME0_IDX,             0},
+    {IRQ_TIME1_IDX,             0},
+    {IRQ_TIME2_IDX,             0},
+    {IRQ_TIME3_IDX,             0},
+    {IRQ_UART0_IDX,             0},
+    {IRQ_UART1_IDX,             0},
+    {IRQ_UART2_IDX,             0},
+    {IRQ_SPI0_IDX,              3},
+    {IRQ_SPI1_IDX,              3},
+    {IRQ_SPI2_IDX,              3},
+    {IRQ_IIC0_IDX,              0},
+    {IRQ_IIC1_IDX,              0},
+    {IRQ_PORT_IDX,              3},
+    {IRQ_SARADC_IDX,            0},
+    {IRQ_GPCNT_IDX,             0},
+    {IRQ_USB_SOF_IDX,           3},
+    {IRQ_USB_CTRL_IDX,          3},
+    {IRQ_MCPWM_TMR_IDX,         0},
+    {IRQ_PMU_SOFT_IDX,          0},
+    {IRQ_PMU_TIMER0_IDX,        0},
+    {IRQ_PMU_TIMER1_IDX,        0},
+    {IRQ_QDEC_IDX,              0},
+    {IRQ_PAP_IDX,               0},
+    {IRQ_LCD_IDX,               0},
+    {IRQ_MCPWM_CHX_IDX,         0},
+    {IRQ_DMA_GEN0_IDX,          0},
+    {IRQ_DMA_GEN1_IDX,          0},
+    {IRQ_DMA0_IDX,              0},
+    {IRQ_DMA1_IDX,              0},
+    {IRQ_AUDIO_IDX,             6},
+    {IRQ_APA_IDX,               6},
+    {IRQ_HADC_IDX,              0},
+    {IRQ_SOFT0_IDX,             0},
+    {IRQ_SOFT1_IDX,             0},
+    {IRQ_SOFT2_IDX,             0},
+    {IRQ_SOFT3_IDX,             0},
+};
 
 _WEAK_
 void fast_boot_for_app(void)
 {
 }
 
-int  norflash_set_write_protect(u32 enable, u32 wp_addr)
+_WEAK_
+void app_early_init(void)
 {
-    const struct flash_config_info *flash_p = norflash_get_info();
-    if (flash_p == NULL) {
-        return -1;
-    }
-    int r;
-    if (enable) {
-        r = norflash_write_protect_config(NULL, wp_addr, flash_p);
-    } else {
-        r = norflash_write_protect_config(NULL, 0, flash_p);
-    }
-    log_info("norflash write protect area 0 to %d KB!\n", r / 1024);
-
-    return 0;
 }
 
 void boot_info_init(void *_info)
@@ -95,15 +111,17 @@ int main(void)
 
     maskrom_init();
 
+    interrupt_init();
+    irq_info_table_set(irq_index_2_priority_table, ARRAY_SIZE(irq_index_2_priority_table));
+
     wdt_init(WDT_4S);
 
-    //查看PA0长按复位是否使能
+    //配置长按复位功能,可通过efuse关闭,默认为PA0,可支持配置到任意IO
     if (efuse_get_pinr_reset_en()) {
-        gpio_longpress_pin0_reset_config(IO_PORTA_00, 0, 8, 1, 0);
+        gpio_longpress_pin0_reset_config(PINR_RESET_IO, PINR_RESET_LVL, PINR_PRESS_TIME, PINR_RESET_RELASE, PINR_PROTECT_EN);
     }
-
-    //关MCLR
-    mclr_reset_sw(0);
+    //关MCLR -- 可通过efuse关闭
+    /* mclr_reset_sw(0); */
 
     port_init();
     clk_voltage_init(CLOCK_MODE_ADAPTIVE, DVDD_VOL_SEL_123V);
@@ -116,6 +134,8 @@ int main(void)
     //uart init
     uart_log_init();
 #endif
+
+    app_early_init();
 
     sys_timer_init();
     tick_timer_init();
@@ -146,7 +166,10 @@ int main(void)
     //vm_init
     syscfg_vm_init(TCFG_VM_INIT_FAST);
 
-    norflash_set_write_protect(1, boot_info.vm.vm_saddr);
+    if (is_reset_source(P33_POWER_RETURN) == 0) {
+        //只需要上电时调用
+        norflash_set_write_protect(1, boot_info.vm.vm_saddr);
+    }
 
     app_main();
     return 0;

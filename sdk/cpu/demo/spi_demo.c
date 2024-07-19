@@ -1,9 +1,10 @@
 #include "gpio.h"
 #include "asm/clock.h"
 #include "asm/wdt.h"
-#include "asm/spi.h"
+#include "spi.h"
 
-#define LOG_TAG             "[spi_demo]"
+#define LOG_TAG_CONST   SPI
+#define LOG_TAG         "[spi_demo]"
 #include "debug.h"
 
 
@@ -30,6 +31,7 @@ void spi_master_test(hw_spi_dev spi)
         .cpol = 0,//clk level in idle state:0:low,  1:high
         .cpha = 0,//sampling edge:0:first,  1:second
         .ie_en = 0, //ie enbale:0:disable,  1:enable
+        .irq_priority = 3,
         .spi_isr_callback = NULL,  //spi isr callback
         .clk  = 1000000L,
     };
@@ -49,7 +51,7 @@ void spi_master_test(hw_spi_dev spi)
         log_error("spi master dma send error(%d)!", ret);
     }
     log_info("spi(%d) master block dma tx ok!\n", spi);
-    spi_close(spi);
+    spi_deinit(spi);
 
 
 
@@ -112,7 +114,7 @@ void spi_master_test(hw_spi_dev spi)
     log_info_hexdump(spi_rx_buf_test, sizeof(spi_rx_buf_test));
 
     log_info("spi(%d) master irq byte tx&rx ok\n", spi);
-    spi_close(spi);
+    spi_deinit(spi);
 
     while (1) {
         wdt_clear();
@@ -148,6 +150,7 @@ void spi_slave_test1(hw_spi_dev spi)
         .cpol = 0,//clk level in idle state:0:low,  1:high
         .cpha = 0,//sampling edge:0:first,  1:second
         .ie_en = 1, //ie enbale:0:disable,  1:enable
+        .irq_priority = 3,
         .spi_isr_callback = NULL,  //spi isr callback
         .clk  = 1000000L,
     };
@@ -308,6 +311,7 @@ void spi_slave_cs_test(hw_spi_dev spi)
         .cpol = 0,//clk level in idle state:0:low,  1:high
         .cpha = 0,//sampling edge:0:first,  1:second
         .ie_en = 0, //ie enbale:0:disable,  1:enable
+        .irq_priority = 3,
         .spi_isr_callback = NULL,  //spi isr callback
         .clk  = 1000000L,
     };
@@ -362,7 +366,7 @@ void spi_slave_cs_test(hw_spi_dev spi)
         log_info("spi(%d) slave dma tx ok!(len:%d)", spi, spi_s_dma_data_len_test);
     }
 #endif
-    spi_close(spi);
+    spi_deinit(spi);
 
 
 
@@ -421,13 +425,12 @@ void spi_slave_cs_test(hw_spi_dev spi)
     for (i = 0; i < sizeof(spi_tx_buf_test); i++) {
         spi_tx_buf_test[i] = i;
     }
-    u8 j = 0;
     memset(spi_rx_buf_test, 0, sizeof(spi_rx_buf_test));
     while (1) { //tx
         hw_spix_clear_isr_len(spi);//clear len
 #if 0 //byte 接口(每次配置spi)
 
-        j = 0;
+        u8 j = 0;
         log_info("spi(%d) slave byte tx&rx test:", spi);
         while (1) {
             spi_byte_transmit_for_isr(spi, spi_tx_buf_test[j], spi_rx_buf_test + j, 0); //rw:1-rx; 0-tx
@@ -459,6 +462,171 @@ void spi_slave_cs_test(hw_spi_dev spi)
         log_info_hexdump(spi_rx_buf_test, hw_spix_get_isr_len(spi));
     }
 #endif
+}
+
+#endif
+
+
+
+
+
+
+/**********************spi 主从收发测试,需2个spi********************/
+#if 1
+void spi_master_isr_callback_test3(hw_spi_dev spi, enum hw_spi_isr_status sta)  //spi isr callback
+{
+    log_info("%s(),spi:%d,sta:%d", __func__, spi, sta);
+}
+void spi_slave_isr_callback_test3(hw_spi_dev spi, enum hw_spi_isr_status sta)  //spi isr callback
+{
+    log_info("%s(),spi:%d,sta:%d", __func__, spi, sta);
+}
+
+void spi_auto_test(hw_spi_dev spi_master, hw_spi_dev spi_slave)
+{
+    struct spi_platform_data spix_p_data_test_m = {
+        .port = {
+            IO_PORTC_00, //clk any io
+            IO_PORTC_01, //do any io
+            IO_PORTC_02, //di any io
+            0xff, //d2 any io
+            0xff, //d3 any io
+            0xff, //cs any io(主机不操作cs)
+        },
+        .role = SPI_ROLE_MASTER,
+        .mode = SPI_MODE_BIDIR_1BIT,//SPI_MODE_UNIDIR_2BIT,//SPI_MODE_BIDIR_1BIT,
+        .bit_mode = SPI_FIRST_BIT_MSB,
+        .cpol = 0,//clk level in idle state:0:low,  1:high
+        .cpha = 0,//sampling edge:0:first,  1:second
+        .ie_en = 1, //ie enbale:0:disable,  1:enable
+        .irq_priority = 3,
+        .spi_isr_callback = spi_master_isr_callback_test3,  //spi isr callback
+        .clk  = 1000000L,
+    };
+    struct spi_platform_data spix_p_data_test_s = {
+        .port = {
+            IO_PORTC_05, //clk any io
+            IO_PORTC_06, //do any io
+            IO_PORTC_07, //di any io
+            0xff, //d2 any io
+            0xff, //d3 any io
+            0xff, //cs any io(主机不操作cs)
+        },
+        .role = SPI_ROLE_SLAVE,
+        .mode = SPI_MODE_BIDIR_1BIT,//SPI_MODE_UNIDIR_2BIT,//SPI_MODE_BIDIR_1BIT,
+        .bit_mode = SPI_FIRST_BIT_MSB,
+        .cpol = 0,//clk level in idle state:0:low,  1:high
+        .cpha = 0,//sampling edge:0:first,  1:second
+        .ie_en = 1, //ie enbale:0:disable,  1:enable
+        .irq_priority = 4,
+        .spi_isr_callback = spi_slave_isr_callback_test3,  //spi isr callback
+        .clk  = 1000000L,
+    };
+
+    log_info("*********************************************");
+    log_info("spi master(%d) spi slave(%d) irq dma byte test", spi_master, spi_slave);
+//init 中断模式
+    int ret = spi_open(spi_slave, &spix_p_data_test_s);
+    if (ret < 0) {
+        log_error("spi slave init error(%d)!", ret);
+    }
+    ret = spi_open(spi_master, &spix_p_data_test_m);
+    if (ret < 0) {
+        log_error("spi master init error(%d)!", ret);
+    }
+
+    u8 spi_tx_buf_test[50];
+    u8 spi_rx_buf_test[100];
+    u8 spi_s_tx_buf_test[50];
+    u8 spi_s_rx_buf_test[100];
+    u8 _tx_len = 20;
+
+    u8 ii = 20;
+
+//dma tx rx(中断)
+#if 1
+    while (ii--) {
+        memset(spi_rx_buf_test, 0, sizeof(spi_rx_buf_test));
+        memset(spi_s_rx_buf_test, 0, sizeof(spi_s_rx_buf_test));
+
+        memset(spi_tx_buf_test, 0x50 - ii, sizeof(spi_tx_buf_test));
+        _tx_len = 50 - ii;
+        log_info("spi(%d) irq dma tx test:", spi_master);
+        //主发从收
+        spi_dma_transmit_for_isr(spi_slave, spi_s_rx_buf_test, _tx_len, 1); //rw:1-rx; 0-tx
+        spi_dma_transmit_for_isr(spi_master, spi_tx_buf_test, _tx_len, 0); //rw:1-rx; 0-tx
+        while (hw_spix_get_isr_status(spi_master) != SPI_TX_FINISH) {
+            wdt_clear();
+        }
+        log_info("spi(%d) master irq dma tx ok!(len:%d)\n", spi_master, hw_spix_get_isr_len(spi_master));
+        while (hw_spix_get_isr_status(spi_slave) != SPI_RX_FINISH) {
+            wdt_clear();
+        }
+        log_info("spi(%d) slave dma rx:(len:%d)", spi_slave, hw_spix_get_isr_len(spi_slave));
+        log_info_hexdump(spi_s_rx_buf_test, sizeof(spi_s_rx_buf_test));
+        //主收从发
+        log_info("spi(%d) slave dma tx test:", spi_slave);
+        spi_dma_transmit_for_isr(spi_slave, spi_s_rx_buf_test, _tx_len, 0); //rw:1-rx; 0-tx
+        spi_dma_transmit_for_isr(spi_master, spi_rx_buf_test, _tx_len, 1); //rw:1-rx; 0-tx
+        while (hw_spix_get_isr_status(spi_slave) != SPI_TX_FINISH) {
+            wdt_clear();
+        }
+        log_info("spi(%d) slave dma tx ok!(len:%d)", spi_slave, hw_spix_get_isr_len(spi_slave));
+        while (hw_spix_get_isr_status(spi_master) != SPI_RX_FINISH) {
+            wdt_clear();
+        }
+        log_info("spi(%d) master irq dma rx ok!len:%d\n", spi_master, hw_spix_get_isr_len(spi_master));
+        log_info_hexdump(spi_rx_buf_test, sizeof(spi_rx_buf_test));
+
+        wdt_clear();
+        mdelay(1000);
+    }
+#endif
+
+
+
+
+    hw_spix_irq_change_callback(spi_slave, NULL);
+    ii = 20;
+    _tx_len = 20;
+    while (ii--) {
+//byte 全双工(SPI_MODE_BIDIR_1BIT),中断
+        log_info("spi master irq byte tx&rx test:");
+        memset(spi_rx_buf_test, 0, sizeof(spi_rx_buf_test));
+        memset(spi_s_rx_buf_test, 0, sizeof(spi_s_rx_buf_test));
+        memset(spi_tx_buf_test, 0xa0 + ii, sizeof(spi_tx_buf_test));
+        memset(spi_s_tx_buf_test, 0x40 + ii, sizeof(spi_s_tx_buf_test));
+        _tx_len = 50 - ii;
+//buf 接口
+
+        hw_spix_clear_isr_len(spi_master);//clear len
+        hw_spix_clear_isr_len(spi_slave);//clear len
+        spi_buf_transmit_for_isr(spi_slave, spi_s_tx_buf_test, spi_s_rx_buf_test, _tx_len, 0);//rw:1-rx; 0-tx or 全双工
+        spi_buf_transmit_for_isr(spi_master, spi_tx_buf_test, spi_rx_buf_test, _tx_len, 0);//rw:1-rx; 0-tx or 全双工
+        /* spi_buf_transmit_for_isr(spi, spi_tx_buf_test, NULL, sizeof(spi_tx_buf_test), 0);//rw:1-rx; 0-tx or 全双工 */
+        while (hw_spix_get_isr_status(spi_master) != SPI_TX_FINISH) {
+            wdt_clear();
+        }
+        log_info("spi(%d) master buf rx: (len:%d)", spi_master, hw_spix_get_isr_len(spi_master));
+        log_info_hexdump(spi_rx_buf_test, sizeof(spi_rx_buf_test));
+        while (hw_spix_get_isr_status(spi_slave) != SPI_TX_FINISH) {
+            wdt_clear();
+        }
+        log_info("spi(%d) slave buf rx: (len:%d)", spi_slave, hw_spix_get_isr_len(spi_slave));
+        log_info_hexdump(spi_s_rx_buf_test, sizeof(spi_s_rx_buf_test));
+
+
+        log_info("spi master irq byte tx&rx ok\n");
+        /* spi_deinit(spi_slave); */
+        /* spi_deinit(spi_master); */
+
+        wdt_clear();
+        mdelay(1000);
+    }
+    while (1) {
+        wdt_clear();
+        mdelay(1000);
+    }
 }
 
 #endif

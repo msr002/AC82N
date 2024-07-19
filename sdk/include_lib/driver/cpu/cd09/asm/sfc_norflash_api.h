@@ -53,9 +53,18 @@ int norflash_write(void *device, const void *buf, u32 len, u32 offset);
 int norflash_erase(void *device, u32 cmd, u32 addr);
 int norflash_ioctl(void *device, u32 cmd, u32 arg);
 
+int msfc_norflash_init(const void *node, void *arg);
+int msfc_norflash_ioctl(void *device, u32 cmd, u32 arg);
 int msfc_norflash_read(void *device, void *buf, u32 len, u32 offset);
 int msfc_norflash_erase(u32 cmd, u32 addr);
 int msfc_norflash_write(void *device, const void *buf, u32 len, u32 offset);
+void msfc_norflash_entry_sleep(void *device);
+void msfc_norflash_exit_sleep(void *device);
+void msfc_norflash_enter_4byte_addr();
+u8 *msfc_get_norflash_uuid(void);
+void sfc_drop_cache(void *ptr, u32 len);
+void otp_api_verify();
+void doe(u16 k, void *pBuf, u32 lenIn, u32 addr);
 
 
 const void *flash_addr2cpu_addr(u32 offset);
@@ -72,10 +81,17 @@ u32 syscfg_read_otp(u32 id, u8 *buf, u32 len);
 u32 syscfg_write_otp(u32 id, const u8 *buf, u16 len);
 const struct flash_config_info *norflash_get_info();
 int norflash_write_protect_config(struct device *device, u32 addr, const struct flash_config_info *p);
-
+int norflash_set_write_protect(u32 enable, u32 wp_addr);
 
 u32 syscfg_read_otp(u32 id, u8 *buf, u32 len);
 u32 syscfg_write_otp(u32 id, const u8 *buf, u16 len);
+
+
+//device 设备接口
+struct msfc_dev_platform_data {
+    u32 start_addr;         //分区起始地址
+    u32 size;               //分区大小
+};
 
 #endif
 

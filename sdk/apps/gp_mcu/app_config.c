@@ -22,47 +22,24 @@ const int config_asser          = 0;
 #else
 const int config_asser          = 1;
 #endif
-
-//中断优先级设置0 ~7
-const u8 IRQ_TICK_TMR_PRIORITY  = 1;
-const u8 IRQ_TIME0_PRIORITY     = 0;
-const u8 IRQ_TIME1_PRIORITY     = 1;
-const u8 IRQ_TIME2_PRIORITY     = 0;
-const u8 IRQ_UART0_PRIORITY     = 0;
-const u8 IRQ_UART1_PRIORITY     = 0;
-const u8 IRQ_UART2_PRIORITY     = 0;
-const u8 IRQ_SPI0_PRIORITY      = 0;
-const u8 IRQ_SPI1_PRIORITY      = 3;
-const u8 IRQ_IIC0_PRIORITY      = 0;
-const u8 IRQ_IIC1_PRIORITY      = 0;
-const u8 IRQ_PORT_PRIORITY      = 0;
-const u8 IRQ_SARADC_PRIORITY    = 0;
-const u8 IRQ_GPC_PRIORITY       = 0;
-const u8 IRQ_USB_SOF_PRIORITY   = 3;
-const u8 IRQ_USB_CTRL_PRIORITY  = 3;
-const u8 IRQ_TIME3_PRIORITY     = 0;
-const u8 IRQ_MCPWM_TMR_PRIORITY = 0;
-const u8 IRQ_PMU_SOFT_PRIORITY  = 0;
-const u8 IRQ_PMU_TIMER0_PRIORITY = 0;
-const u8 IRQ_PMU_TIMER1_PRIORITY = 0;
-const u8 IRQ_QDEC_PRIORITY      = 0;
-const u8 IRQ_PAP_PRIORITY       = 0;
-const u8 IRQ_LCD_PRIORITY       = 0;
-const u8 IRQ_MCPWM_CHX_PRIORITY = 0;
-const u8 IRQ_DMA_GEN0_PRIORITY  = 0;
-const u8 IRQ_DMA_GEN1_PRIORITY  = 0;
-const u8 IRQ_DMA0_PRIORITY      = 0;
-const u8 IRQ_DMA1_PRIORITY      = 0;
-const u8 IRQ_AUDIO_PRIORITY     = 6;
-const u8 IRQ_APA_PRIORITY       = 6;
-const u8 IRQ_HADC_PRIORITY      = 0;
-const u8 IRQ_SOFT0_PRIORITY     = 0;
-const u8 IRQ_SOFT1_PRIORITY     = 0;
-const u8 IRQ_SOFT2_PRIORITY     = 0;
-const u8 IRQ_SOFT3_PRIORITY     = 0;
+/*
+ sfc频率配置:96M or 80M or 64M
+ IOVDD>1.65V SFC配置不超过64Mhz
+ IOVDD>2.3V SFC配置不超过80Mhz
+ IOVDD>2.7V SFC配置不超过96Mhz
+ */
+const u32 const_config_sfc_freq = 64000000;
 
 const int vm_max_page_align_size_config   = TCFG_VM_SIZE * 1024L; //page对齐vm管理空间最大值配置
 const int vm_max_sector_align_size_config = TCFG_VM_SIZE * 1024L; //sector对齐vm管理空间最大值配置
+
+//gptimer
+const u8 lib_gptimer_src_lsb_clk = 0; //时钟源选择lsb_clk, 单位:MHz,  1:选则lsb_clk, 0:选择std_clk
+const u8 lib_gptimer_src_std_clk = 12; //时钟源选择std_x_clk, 单位:MHz  可选时钟有12MHz,24MHz,48MHz
+const u8 lib_gptimer_timer_mode_en = 1; //gptimer timer功能使能
+const u8 lib_gptimer_pwm_mode_en = 1; //gptimer pwm功能使能
+const u8 lib_gptimer_capture_mode_en = 1; //gptimer capture功能使能
+const u8 lib_gptimer_auto_tid_en = 1; //gptimer_tid 内部自动分配使能
 
 //printf 是否支持 %f，打印浮点数
 const int printf_support_float = 1;
@@ -110,7 +87,7 @@ const char log_tag_const_w_EVENT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_e_EVENT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 
 const char log_tag_const_v_CLOCK AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
-const char log_tag_const_d_CLOCK AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_CLOCK AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_c_CLOCK AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
 const char log_tag_const_i_CLOCK AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
 const char log_tag_const_w_CLOCK AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
@@ -165,6 +142,34 @@ const char log_tag_const_c_VM AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
 const char log_tag_const_i_VM AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_w_VM AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_e_VM AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_GPIO AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_GPIO AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_GPIO AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_GPIO AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_w_GPIO AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_GPIO AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_EXTI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_EXTI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_EXTI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_EXTI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_w_EXTI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_EXTI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_IIC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_IIC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_IIC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_IIC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_w_IIC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_IIC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_UART AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_UART AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_UART AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_UART AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_w_UART AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_UART AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 
 const char log_tag_const_v_SPI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
 const char log_tag_const_d_SPI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
@@ -242,3 +247,46 @@ const char log_tag_const_c_IRFLT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
 const char log_tag_const_i_IRFLT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_w_IRFLT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_e_IRFLT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_RTC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_RTC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_RTC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_RTC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_w_RTC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_RTC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_PERI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_PERI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_PERI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_PERI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_w_PERI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_PERI AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_DECODE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_DECODE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_DECODE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_DECODE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_w_DECODE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_DECODE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_BAT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_BAT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_BAT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_BAT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_w_BAT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_BAT AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_AT_CHAR AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_AT_CHAR AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_AT_CHAR AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_AT_CHAR AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_w_AT_CHAR AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_AT_CHAR AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+
+const char log_tag_const_v_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_w_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+

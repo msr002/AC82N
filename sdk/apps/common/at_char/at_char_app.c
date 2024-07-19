@@ -10,8 +10,9 @@
 
 #include "at_char_app.h"
 
+#define LOG_TAG_CONST   AT_CHAR
+#define LOG_TAG	        "[AT_CHAR]"
 #include "debug.h"
-#define LOG_TAG	"[AT_CHAR]"
 
 /*
  * @brief AT_CHAR数据包发送和接收函数

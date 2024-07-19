@@ -11,6 +11,7 @@
 #include "includes.h"
 #include "usb/usb_config.h"
 #include "usb/device/usb_stack.h"
+#include "device/device.h"
 
 #if TCFG_USB_SLAVE_MSD_ENABLE
 #include "usb/device/msd.h"
@@ -28,6 +29,20 @@
 #define LOG_TAG_CONST       USB
 #define LOG_TAG             "[TASK_PC]"
 #include "debug.h"
+
+#if TCFG_USB_SLAVE_MSD_ENABLE
+void msd_register_disk_api(void)
+{
+#if TCFG_NORFLASH_DEV_ENABLE
+    msd_register_disk(__EXT_FLASH_BULK, NULL);
+#endif
+
+#if TCFG_MSFC_DEV_ENABLE
+    msd_register_disk(__MSFC_NANE, NULL);
+#endif
+}
+#endif
+
 
 #if TCFG_USB_SLAVE_CDC_ENABLE
 static void usb_cdc_wakeup(struct usb_device_t *usb_device)
@@ -47,6 +62,10 @@ void usb_start(const usb_dev usb_id)
     log_info("USB Start");
     log_info("USB_DEVICE_CLASS_CONFIG:%x", USB_DEVICE_CLASS_CONFIG);
     usb_device_mode(usb_id, USB_DEVICE_CLASS_CONFIG);
+
+#if TCFG_USB_SLAVE_MSD_ENABLE
+    msd_register_disk_api();
+#endif
 
 #if TCFG_USB_SLAVE_CDC_ENABLE
     cdc_set_wakeup_handler(usb_cdc_wakeup);

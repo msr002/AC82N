@@ -6,7 +6,7 @@
 
 #define SYS_KEY_EVENT 			0x0001
 #define SYS_DEVICE_EVENT 		0x0002
-#define SYS_MSG_EVENT           0x0004
+#define SYS_MSG_EVENT           0x0004//system库使用,不要改动
 #define SYS_CALL_EVENT          0x0008//system库使用,不要改动
 
 #define DEVICE_EVENT_FROM_USB_HOST     (('U' << 24) | ('H' << 16) | '\0' | '\0')
@@ -44,6 +44,8 @@ enum msg_table {
     MSG_EVENT_AT_CHAR_DISCONN,
     MSG_EVENT_APP_TASK_SWITCH,
     MSG_EVENT_OXIMETER_RUN,
+    MSG_EVENT_AILINK,
+    MSG_EVENT_MOTOR_RESUME_DETECT,
 };
 
 struct key_event {

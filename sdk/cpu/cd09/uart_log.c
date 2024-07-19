@@ -3,7 +3,7 @@
 #include "uart_v2.h"
 
 #if 0
-#define DEBUG_UART  JL_UART0
+#define DEBUG_UART  JL_UART0/*{{{*/
 #define UART_CLK    clk_get("uart")
 
 void putbyte(char a)
@@ -24,12 +24,12 @@ void uart_log_init(void)
     DEBUG_UART->BAUD = (UART_CLK / TCFG_DB_UART_BAUDRATE) / 4 - 1;
     DEBUG_UART->CON0 = BIT(13) | BIT(12) | BIT(0);
     DEBUG_UART->CON0 |= BIT(13);//清Tx pending
-}
+}/*}}}*/
 #endif
 
 #define     DEBUG_UART_NUM  0
 static u8 uart_mode = 0;        //0:typical putbyte, 1:exception putbyte
-#define     DEBUG_UART_DMA_EN   0
+#define     DEBUG_UART_DMA_EN   0//禁止使用dma模式
 
 #if DEBUG_UART_DMA_EN
 #define     MAX_DEBUG_FIFO  256
@@ -74,7 +74,7 @@ static void __putbyte(char a)
     pos++;
     if ((jiffies - tx_jiffies > 10) || (pos == MAX_DEBUG_FIFO)) {
         tx_jiffies = jiffies;
-        uart_wait_tx_idle(DEBUG_UART_NUM, 10);
+        uart_wait_tx_idle(DEBUG_UART_NUM, 0);
         uart_send_bytes(DEBUG_UART_NUM, debug_uart_buf[uart_buffer_index], pos);
         uart_buffer_index = !uart_buffer_index;
         pos = 0;

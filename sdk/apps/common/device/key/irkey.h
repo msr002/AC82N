@@ -2,6 +2,7 @@
 #define DEVICE_IRKEY_H
 
 #include "typedef.h"
+#include "key_driver.h"
 
 /*ir key define*/
 #define IR_00                   0
@@ -35,6 +36,7 @@ struct ff00_2_keynum {
 
 extern u8 ir_get_key_value(void);
 extern int irkey_init(void);
+extern struct key_driver_para irkey_scan_para;
 
 #endif
 

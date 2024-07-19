@@ -19,7 +19,7 @@ static void tick_timer_isr(void)
 
 void tick_timer_init(void)
 {
-    request_irq(IRQ_TICK_TMR_IDX, IRQ_TICK_TMR_PRIORITY, tick_timer_isr, 0);
+    request_irq(IRQ_TICK_TMR_IDX, 1, tick_timer_isr, 0);
     TICK_CNT = 0;
     TICK_PRD = configSYSTICK_CLOCK_HZ  / configTICK_RATE_HZ - 1UL;
     TICK_CON = BIT(6) | BIT(0);

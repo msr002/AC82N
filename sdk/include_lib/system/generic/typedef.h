@@ -16,6 +16,7 @@ Date：
 #if defined(__GNUC__)
 
 ///<locate code to x segment ever exist
+#define sec_used(x)     __attribute__((section(#x),used))
 #define SEC_USED(x)     __attribute__((section(#x),used))
 ///<locate code to x segment optimized by dependency
 #define SEC(x)          __attribute__((section(#x)))

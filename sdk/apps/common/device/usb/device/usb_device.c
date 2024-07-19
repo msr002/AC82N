@@ -60,7 +60,7 @@ static void usb_device_init(const usb_dev usb_id)
     usb_clr_intr_rxe(usb_id, -1);
     usb_set_intr_txe(usb_id, 0);
     usb_set_intr_rxe(usb_id, 0);
-    usb_g_isr_reg(usb_id, IRQ_USB_CTRL_PRIORITY, 0);
+    usb_g_isr_reg(usb_id, 3, 0);
     /* usb_sof_isr_reg(usb_id,3,0); */
     /* usb_sofie_enable(usb_id); */
     /* USB_DEBUG_PRINTF("ep0 addr %x %x\n", usb_get_dma_taddr(0), ep0_dma_buffer); */

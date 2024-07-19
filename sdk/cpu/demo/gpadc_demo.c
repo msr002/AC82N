@@ -52,8 +52,8 @@ void gpadc_dma_mode_demo(void)
 void gpadc_blocking_mode_demo(void)
 {
     printf("\n@_2 gpadc blocking mode demo test start\n");
-    printf("@_2 PA8 adc res: %d\n", adc_get_value_by_blocking(AD_CH_PA8));
-    printf("@_2 PA8 voltage: %dmV\n", adc_get_voltage_by_blocking(AD_CH_PA8));
+    printf("@_2 PA8 adc res: %d\n", adc_get_value_by_blocking(AD_CH_PA8, 8));
+    printf("@_2 PA8 voltage: %dmV\n", adc_get_voltage_by_blocking(AD_CH_PA8, 8));
 }
 
 void gpadc_dma_conti_mode_callback(u16 *buf, u32 len)

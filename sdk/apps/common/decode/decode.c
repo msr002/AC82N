@@ -9,27 +9,59 @@
  */
 
 #include "apa_api.h"
+#include "dac_api.h"
 #include "circular_buf.h"
 #include "decode.h"
 #include "app_config.h"
 #include "asm/hwi.h"
 #include "event.h"
 #include "voice.h"
+#include "asm/hadc.h"
 #include "if_decoder_ctrl.h"
 
+#define LOG_TAG_CONST   DECODE
+#define LOG_TAG	        "[UMP3_DEC]"
 #include "debug.h"
-#define LOG_TAG	"[UMP3_DEC]"
+
+#define DECODE_OUTPUT_DAC			0
+#define DECODE_OUTPUT_APA			1
+#define DECODE_OUTPUT_WAY			DECODE_OUTPUT_APA //音频播放输出配置
+
+#if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_APA)
+#define DECODE_REG_VOL_TAB			APA_REG_VOL_TAB
+#define DECODE_GET_MAX_VOL			APA_GET_MAX_VOL
+#define DECODE_SET_MAX_VOL			APA_SET_MAX_VOL
+#define DECODE_GET_CUR_VOL			APA_GET_CUR_VOL
+#define DECODE_SET_CUR_VOL			APA_SET_CUR_VOL
+#define DECODE_CLR_DMA_BUF			APA_CLR_DMA_BUF
+#define DECODE_SET_SR				APA_SET_SR
+#define DECODE_GET_SR				APA_GET_SR
+#define DECODE_IE_CTL				APA_IE_CTL
+#define DECODE_DEFAULT_SR      		(32000) //初始化的采样率
+#define decode_drv					apa_drv
+#else
+#define DAC_PA_MUTE_PORT			IO_PORTA_01
+#define DECODE_REG_VOL_TAB			DAC_REG_VOL_TAB
+#define DECODE_GET_MAX_VOL			DAC_GET_MAX_VOL
+#define DECODE_SET_MAX_VOL			DAC_SET_MAX_VOL
+#define DECODE_GET_CUR_VOL			DAC_GET_CUR_VOL
+#define DECODE_SET_CUR_VOL			DAC_SET_CUR_VOL
+#define DECODE_CLR_DMA_BUF			DAC_CLR_DMA_BUF
+#define DECODE_SET_SR				DAC_SET_SR
+#define DECODE_GET_SR				DAC_GET_SR
+#define DECODE_IE_CTL				DAC_IE_CTL
+#define DECODE_DEFAULT_SR      		(32000) //初始化的采样率
+#define decode_drv					dac_drv
+#endif
 
 #define DECODE_SOFT_ISR     		IRQ_SOFT0_IDX 	   //使用的软中断
-#define DECODE_SOFT_ISR_PRIORITY    IRQ_SOFT0_PRIORITY //使用的软中断优先级
-#define DEC_THRESHOLD_VALUE 		(720*2L)   		   //apa_cbuf小于阈值则启动软中断解码
+#define DEC_THRESHOLD_VALUE 		(720*2L)   		   //decode_cbuf小于阈值则启动软中断解码
 #define OBUF_SIZE           		(18*64*4L)   	   //pcm_buf_size每次解码输出18*64个点
-#define APA_DEFAULT_SR      		(32000)      	   //apa初始化的采样率
 #define MAX_SYS_VOL					(31)		  	   //最大音量等级
 #define DEFUAL_SYS_VOL				(MAX_SYS_VOL)      //系统默认音量
 
 struct _decode_info {
-    cbuffer_t apa_cbuf;
+    cbuffer_t decode_cbuf;
     volatile u8 play_status;
     volatile u8 decode_status;
     SDFILE *decode_fp;
@@ -65,6 +97,17 @@ const char *const tone_table[] = {
     TONE_SHOUSUOYA,    TONE_SHUZHANGYA, TONE_THANKS,     TONE_ZHUYI,
 };
 
+#if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_DAC)
+/*
+ * @brief dac音频输出需外接PA，此函数用于控制PA是否mute
+ * @param mute 0:正常输出 1:mute住
+ */
+static void dac_pa_mute_enable(u8 mute)
+{
+    gpio_set_mode(IO_PORT_SPILT(DAC_PA_MUTE_PORT), !mute);
+}
+#endif
+
 /*
  * @brief 解码器解码输入函数
  * @param addr: 解码数据地址，buf: 解码数据存入buf，len：解码数据长度
@@ -81,35 +124,35 @@ static int ump3_dec_input(void *priv, u32 addr, void *buf, int len, u8 type)
  */
 static u32 ump3_dec_output(void *priv, void *data, int len)
 {
-    return cbuf_write(&(__this->apa_cbuf), (u8 *)data, len);
+    return cbuf_write(&(__this->decode_cbuf), (u8 *)data, len);
 }
 
 /*
- * @brief APA写数和触发解码器解码函数
- * @param apa_buf: apa写数存入的buf指针，len: 写入数据长度
+ * @brief 写数和触发解码器解码函数
+ * @param buf: 写数存入的buf指针，len: 写入数据长度
  */
 __attribute__((noinline))
-static int apa_isr_callback(void *priv, void *apa_buf, u32 len)
+static int decode_isr_callback(void *priv, void *buf, u32 len)
 {
     u32 buf_len;
 
-    memset(apa_buf, 0, len);
+    memset(buf, 0, len);
 
     if (__this->play_status == MAD_STOP) {
         return 0;
     }
 
-    buf_len = __this->apa_cbuf.data_len;
+    buf_len = __this->decode_cbuf.data_len;
     buf_len = buf_len >= len ? len : buf_len;
-    cbuf_read(&(__this->apa_cbuf), apa_buf, buf_len);
+    cbuf_read(&(__this->decode_cbuf), buf, buf_len);
 
-    if (__this->apa_cbuf.data_len < DEC_THRESHOLD_VALUE) {
+    if (__this->decode_cbuf.data_len < DEC_THRESHOLD_VALUE) {
         if (__this->play_status == MAD_PLAY && (__this->decode_status == DEC_ING)) {
             bit_set_swi(DECODE_SOFT_ISR);
         }
     }
 
-    apa_drv->vol_ctrl(apa_buf, buf_len);
+    decode_drv->vol_ctrl(buf, buf_len);
 
     return 0;
 }
@@ -130,7 +173,7 @@ static void decode_run(void)
 }
 
 /*
- * @brief 初始化解码器和APA函数
+ * @brief 初始化解码器
  */
 __attribute__((noinline))
 void decode_init(void)
@@ -138,7 +181,6 @@ void decode_init(void)
     u8 ie_en;
     u8 vol;
     u32 ump3_dec_buf_size;
-    APA_INF info;
 
     if (__this->init_ok) {
         return;
@@ -147,28 +189,45 @@ void decode_init(void)
     ie_en = 0;
     vol = DEFUAL_SYS_VOL;
 
-    apa_drv->ioctrl((void *)&vol, APA_SET_MAX_VOL);
-    apa_drv->ioctrl((void *)&vol, APA_SET_CUR_VOL);
-    apa_drv->ioctrl((void *)digital_vol_tab, APA_REG_VOL_TAB);
-
-    info.pwm_mode = APA_PWM_MODE2;
-    info.pwm_clk = APA_CLK_240M;
-    info.def_sr = APA_DEFAULT_SR;
-    info.priv = NULL;
-    info.apa_input = (apa_func)apa_isr_callback;
-    info.apa_p_mode = APA_PWM_MODE;
-    info.apa_n_mode = APA_PWM_MODE;
-    info.dcc_en = 1;
-
-    cbuf_init(&(__this->apa_cbuf), pcm_obuf, OBUF_SIZE);
+    cbuf_init(&(__this->decode_cbuf), pcm_obuf, OBUF_SIZE);
 
     __this->play_status = MAD_STOP;
 
-    request_irq(DECODE_SOFT_ISR, DECODE_SOFT_ISR_PRIORITY, (void *)decode_run, 0);
+    request_irq(DECODE_SOFT_ISR, 0, (void *)decode_run, 0);
 
-    apa_drv->open(&info);
-    apa_drv->ioctrl((void *)&ie_en, APA_IE_CTL);
-    apa_drv->analog_close();
+#if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_APA)
+    APA_INF info = {
+        .pwm_mode = APA_PWM_MODE2,
+        .pwm_clk = APA_CLK_240M,
+        .def_sr = DECODE_DEFAULT_SR,
+        .priv = NULL,
+        .apa_input = (apa_func)decode_isr_callback,
+        .apa_p_mode = APA_PWM_MODE,
+        .apa_n_mode = APA_PWM_MODE,
+        .dcc_en = 1,
+    };
+#else
+    DAC_INF info = {
+        .priv = NULL,
+        .def_sr = DECODE_DEFAULT_SR,
+        .dac_input = (dac_func)decode_isr_callback,
+        .dac_mode = 0,
+        .dcc_en = 1,
+    };
+    hadc_avddcp_config(1, AVDDCP_MODE_SEL_NORMAL, AVDDCP_VOL_SEL_3P60);
+    hadc_avddr_config(1, AVDDR_VOL_SEL_3P0);
+    hadc_avbg_config(1, 0, 1);
+    hadc_avcm_config(1, 1);
+    hadc_pa_config(1, 0, HADC_PA_MUXP_SEL_AVBG, HADC_PA_MUXN_DACO_BIAS, HADC_PA_GAIN_SEL_M10db);
+    dac_pa_mute_enable(1);
+#endif
+
+    decode_drv->ioctrl((void *)&vol, DECODE_SET_MAX_VOL);
+    decode_drv->ioctrl((void *)&vol, DECODE_SET_CUR_VOL);
+    decode_drv->ioctrl((void *)digital_vol_tab, DECODE_REG_VOL_TAB);
+    decode_drv->open(&info);
+    decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
+    decode_drv->analog_close();
 
     bit_clr_ie(DECODE_SOFT_ISR);
 
@@ -195,7 +254,16 @@ void decode_init(void)
  */
 void decode_uninit(void)
 {
-    apa_drv->close();
+    decode_drv->close();
+
+#if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_DAC)
+    hadc_avddcp_config(0, AVDDCP_MODE_SEL_NORMAL, AVDDCP_VOL_SEL_3P60);
+    hadc_avddr_config(0, AVDDR_VOL_SEL_3P0);
+    hadc_avbg_config(0, 0, 0);
+    hadc_avcm_config(0, 0);
+    hadc_pa_config(0, 0, HADC_PA_MUXP_SEL_AVBG, HADC_PA_MUXN_DACO_BIAS, HADC_PA_GAIN_SEL_M10db);
+    dac_pa_mute_enable(1);
+#endif
 
     unrequest_irq(DECODE_SOFT_ISR);
 
@@ -234,7 +302,7 @@ u8 a_player_pause(void)
         __this->play_status = MAD_PAUSE;
     }
 
-    apa_drv->ioctrl((void *)&ie_en, APA_IE_CTL);
+    decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
 
     return res;
 }
@@ -253,7 +321,7 @@ void a_player_stop(u8 wait)
     }
 
     if (wait && __this->play_status == MAD_PLAY) {
-        while (__this->apa_cbuf.data_len != 0) {
+        while (__this->decode_cbuf.data_len != 0) {
             asm("nop");
             asm("nop");
             asm("nop");
@@ -262,8 +330,12 @@ void a_player_stop(u8 wait)
 
     __this->play_status = MAD_STOP;
 
-    apa_drv->ioctrl((void *)&ie_en, APA_IE_CTL);
-    apa_drv->analog_close();
+    decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
+    decode_drv->analog_close();
+
+#if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_DAC)
+    dac_pa_mute_enable(1);
+#endif
 
     bit_clr_ie(DECODE_SOFT_ISR);
 }
@@ -322,14 +394,18 @@ u8 a_player_tonebyindex(enum INDEX_TONE index)
     __this->play_status = MAD_PLAY;
 
     sample_rate = (__this->ump3_ops->get_dec_inf(__this->ump3_decode_buf))->sr;
-    apa_drv->ioctrl(&sample_rate, APA_SET_SR);
 
-    cbuf_clear(&(__this->apa_cbuf));
+    cbuf_clear(&(__this->decode_cbuf));
 
     bit_set_ie(DECODE_SOFT_ISR);
 
-    apa_drv->analog_open();
-    apa_drv->ioctrl((void *)&ie_en, APA_IE_CTL);
+#if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_DAC)
+    dac_pa_mute_enable(0);
+#endif
+
+    decode_drv->ioctrl(&sample_rate, DECODE_SET_SR);
+    decode_drv->analog_open();
+    decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
 
     return DEC_SUCC;
 }

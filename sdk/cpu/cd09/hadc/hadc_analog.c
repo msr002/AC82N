@@ -8,7 +8,7 @@
 #define LOG_TAG             "[HADC]"
 #include "debug.h"
 
-struct hadc_soft_flag_info hadc_soft_info = {0};
+struct hadc_soft_flag_info hadc_soft_info;
 
 /*
  * @brief   快速启动时切换关闭avbg快速上电模式
@@ -87,9 +87,10 @@ void hadc_avddcp_config(u8 en, enum avddcp_mode_sel mode, enum avddcp_vol_sel av
             delay_us(100);
         }
     } else {
-        p33_and_1byte(P3_CHG_PUMP, (u8)(~BIT(0)));//AVDDCP_VBG_EN
-        p33_and_1byte(P3_CHG_PUMP, (u8)(~BIT(2)));//VPWR_AVDDCP_SHORT_EN
-        p33_and_1byte(P3_CHG_PUMP, (u8)(~BIT(3)));//VPWR_AVDDCP_STRONG_SHORT_EN
+        /* p33_and_1byte(P3_CHG_PUMP, (u8)(~BIT(0)));//AVDDCP_VBG_EN */
+        /* p33_and_1byte(P3_CHG_PUMP, (u8)(~BIT(2)));//VPWR_AVDDCP_SHORT_EN */
+        /* p33_and_1byte(P3_CHG_PUMP, (u8)(~BIT(3)));//VPWR_AVDDCP_STRONG_SHORT_EN */
+        p33_and_1byte(P3_CHG_PUMP, (u8)(~(BIT(0) | BIT(2) | BIT(3))));
         JL_ADDA->AVDD_CON0 &= ~(BIT(1) | BIT(6) | BIT(9) | BIT(10));
         JL_ADDA->AVDD_CON0 &= ~BIT(8) ; //AVDDCP_CLKDIV_EN
         JL_ADDA->AVDD_CON0 &= ~(BIT(0) | BIT(2)); //AVDDCP_PUMP_EN; //AVDDCP_PUMPST_RN
@@ -110,13 +111,13 @@ static void hadc_avddr_trim(enum avddr_vol_sel avddr_vol)
     u8 avddr_ref;
     u16 vbg_value, avddr_value, min_offset, avddr_voltage, offset_voltage;
     min_offset = 0xffff;
-    vbg_value = adc_get_value_by_blocking(AD_ANA_PMU_CH_VBG);
+    vbg_value = adc_get_value_by_blocking(AD_ANA_PMU_CH_VBG, 8);
     SFR(JL_ADDA->AVDD_CON0, 15,  1,  1);
     SFR(JL_ADDA->AVDD_CON0, 29,  3,  AVDDR_VOL_SEL_3P0);//AVDDR_VOL_S2-0
     for (u32 i = 0; i < 16; i++) {
         SFR(JL_ADDA->AVDD_CON0, 25,  4,  i);//AVDDR_REF_S3-0
         mdelay(5);
-        avddr_value = adc_get_value_by_blocking(AD_ANA_PMU_CH_AVDDR_DIV_2) * 4;
+        avddr_value = adc_get_value_by_blocking(AD_ANA_PMU_CH_AVDDR_DIV_2, 8) * 4;
         avddr_voltage = adc_value_to_voltage(vbg_value, avddr_value);
         offset_voltage = (avddr_voltage > 3000) ? (avddr_voltage - 3000) : (3000 - avddr_voltage);
         if (offset_voltage < min_offset) {
@@ -170,7 +171,7 @@ void hadc_avddr_config(u8 en, enum avddr_vol_sel avddr_vol)
         }
     } else {
         JL_ADDA->AVDD_CON0 &= ~(BIT(12) | BIT(13));//AVDDR_EN //AVDDR_VLMTEN
-        SFR(JL_ADDA->AVDD_CON0, 14,  1,  0);//AVDDR_IFULLE
+        JL_ADDA->AVDD_CON0 &= ~(BIT(14));//AVDDR_IFULLE
     }
 }
 
@@ -398,4 +399,18 @@ void hadc_vbim_config(u8 en, enum hadc_vbim_chl_sel chl)
     SFR(JL_ADDA->HADA_CON2,  3,  1,  en);    //HADC_OPA_VBIM_EN
 }
 
+/*
+ * @brief   关闭HADC所有模拟信号
+ * @note    需要省功耗时调用
+ */
+void hadc_analog_all_off(void)
+{
+    p33_tx_1byte(P3_CHG_PUMP, 0);
+    JL_ADDA->DAA_CON0 = 0;
+    JL_ADDA->HADA_CON0 = 0;
+    JL_ADDA->HADA_CON1 = 0;
+    JL_ADDA->HADA_CON2 = 0;
+    JL_ADDA->AVDD_CON0 = 0;
+    JL_ADDA->AVDD_CON1 = 0;
+}
 

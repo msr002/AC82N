@@ -1,5 +1,6 @@
 #include "key_driver.h"
 #include "app_config.h"
+#include "touch_key.h"
 
 #undef LOG_TAG_CONST
 #define LOG_TAG     "[plcnt]"

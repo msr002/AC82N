@@ -2,10 +2,6 @@
 #define KEY_DRIVER_H
 
 #include "typedef.h"
-#include "iokey.h"
-#include "adkey.h"
-#include "irkey.h"
-#include "touch_key.h"
 
 typedef enum __KEY_DRIVER_TYPE {
     KEY_DRIVER_TYPE_IO = 0x0,

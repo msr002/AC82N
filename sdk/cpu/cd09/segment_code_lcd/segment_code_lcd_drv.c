@@ -418,7 +418,7 @@ void segment_code_lcd_init(const struct segment_code_lcd_platform_data *lcd_dat)
     //中断配置
     LCD_CLR_PENDING();
     if (__this->usr_data->isr_cb) {
-        request_irq(IRQ_LCD_IDX, IRQ_LCD_PRIORITY, segment_code_lcd_isr, 0);
+        request_irq(IRQ_LCD_IDX, 0, segment_code_lcd_isr, 0);
     }
 
     //连续推屏 or 断续推屏

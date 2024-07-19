@@ -3,75 +3,59 @@
 
 #if defined(TCFG_NORFLASH_DEV_ENABLE) && TCFG_NORFLASH_DEV_ENABLE
 
-struct spi_platform_data spi2_p_data = {
-    .port = {
-        TCFG_HW_SPI2_PORT_CLK,
-        TCFG_HW_SPI2_PORT_DO,
-        TCFG_HW_SPI2_PORT_DI,
-        0xff,//d2
-        0xff,//d3
-        0xff,//cs
-    },
-    .role = TCFG_HW_SPI2_ROLE,
-    .mode = TCFG_HW_SPI2_MODE,
-    .clk  = TCFG_HW_SPI2_BAUD,
-    .bit_mode = SPI_FIRST_BIT_MSB,
-    .cpol = 0,//clk level in idle state:0:low,  1:high
-    .cpha = 0,//sampling edge:0:first,  1:second
-};
-
-struct norflash_dev_platform_data norflash_dev_data = {
-    .spi_hw_num     = HW_SPI2,
-    .spi_cs_port    = TCFG_HW_SPI2_PORT_CS,
-    .spi_pdata      = &spi2_p_data,
-    .start_addr     = 0,
-    .size           = 2 * 1024 * 1024,
-};
-
 //外置flash读写demo
+static u8 flash_buffer[512];
 void ext_norflash_test_demo(void)
 {
-    static u8 ext_norflash_flag = 0;
-    printf("\n***** NORFLASH module test begin *****\n");
-
-    u8 rbuf[64];
-    u8 wbuf[64];
-    if (ext_norflash_flag == 0) {
-        //不能重复初始化
-        ext_norflash_init("FLASH", &norflash_dev_data);
-        ext_norflash_flag = 1;
+    u32 addr, len;
+    void *dev_hdl;
+#if 1//使用norflash_dev_ops的按块读写例子
+    addr = 0 / 512;
+    len = sizeof(flash_buffer) / 512;
+    dev_hdl = dev_open(__EXT_FLASH_BULK, NULL);
+    if (dev_hdl == NULL) {
+        return;
     }
-    ext_norflash_open("FLASH");
+    memset(flash_buffer, addr, len);
+    dev_bulk_read(dev_hdl, flash_buffer, addr, len);
+    printf("\nread data-1:");
+    printf_buf(flash_buffer, sizeof(flash_buffer));
 
-    memset(wbuf, 0x0, 64);
-    ext_norflash_write("FLASH", wbuf, 64, 0);
+    memset(flash_buffer, 0xa7, sizeof(flash_buffer));
+    dev_bulk_write(dev_hdl, flash_buffer, addr, len);
 
-    memset(rbuf, 0x0, 64);
-    ext_norflash_read("FLASH", rbuf, 64, 0);
-    printf("\nread data:");
-    printf_buf(rbuf, 64);
+    dev_ioctl(dev_hdl, IOCTL_FLUSH, 0);//立即更新数据到flash
 
-    for (u8 i = 0; i < 64; i++) {
-        wbuf[i] = i * 5;
+    dev_bulk_read(dev_hdl, flash_buffer, addr, len);
+    printf("\nread data-2:");
+    printf_buf(flash_buffer, sizeof(flash_buffer));
+
+    dev_close(dev_hdl);
+#endif
+
+#if 1//使用norfs_dev_ops的按byte读写的例子
+    addr = 0;
+    len = sizeof(flash_buffer);
+    dev_hdl = dev_open(__EXT_FLASH_BYTE, NULL);
+    if (dev_hdl == NULL) {
+        return;
     }
-    printf("\nwrite data:");
-    printf_buf(wbuf, 64);
-    ext_norflash_write("FLASH", wbuf, 64, 0);
+    memset(flash_buffer, 0, sizeof(flash_buffer));
+    dev_byte_read(dev_hdl, flash_buffer, addr, len);
+    printf("\nread data-3:");
+    printf_buf(flash_buffer, sizeof(flash_buffer));
 
-    memset(rbuf, 0x0, 64);
-    ext_norflash_read("FLASH", rbuf, 64, 0);
-    printf("\nread data:");
-    printf_buf(rbuf, 64);
+    memset(flash_buffer, 0xa5, sizeof(flash_buffer));
+    dev_byte_write(dev_hdl, flash_buffer, addr, len);
 
-    ext_norflash_close("FLASH");
+    dev_ioctl(dev_hdl, IOCTL_FLUSH, 0);//立即更新数据到flash
 
-    if (memcmp(rbuf, wbuf, 64) == 0) {
-        printf("\n***** NORFLASH test succ *****\n");
-    } else {
-        printf("\n***** NORFLASH test fail *****\n");
-    }
+    dev_byte_read(dev_hdl, flash_buffer, addr, len);
+    printf("\nread data-4:");
+    printf_buf(flash_buffer, sizeof(flash_buffer));
 
-    printf("\n***** NORFLASH module test end *****\n");
+    dev_close(dev_hdl);
+#endif
 }
 
 #endif

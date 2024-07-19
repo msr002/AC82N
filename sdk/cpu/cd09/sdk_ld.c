@@ -57,6 +57,12 @@ SECTIONS
         . = ALIGN(4);
 	} > ram0
 
+    .noinit_bss ALIGN(4) : SUBALIGN(4)
+    {
+        *(.noinit)
+        . = ALIGN(4);
+    } > ram0
+
 	.bss ALIGN(4) : SUBALIGN(4)
     {
         *(.bss)
@@ -118,6 +124,12 @@ SECTIONS
 	    lp_target_end = .;
 	    PROVIDE(lp_target_end = .);
 
+        . = ALIGN(4);
+        PROVIDE(device_node_begin = .);
+        KEEP(*(.device))
+        PROVIDE(device_node_end = .);
+
+        . = ALIGN(4);
 		*(.LOG_TAG_CONST*)
         *(.rodata*)
         . = ALIGN(4);

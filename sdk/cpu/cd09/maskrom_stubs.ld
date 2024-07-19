@@ -1,6 +1,6 @@
   __local_irq_enable = ABSOLUTE(0x3f43f00);
   __local_irq_disable = ABSOLUTE(0x3f43f04);
-  request_irq = ABSOLUTE(0x3f43f08);
+  request_irq_rom = ABSOLUTE(0x3f43f08);
   p33_buf = ABSOLUTE(0x3f43f0c);
   p33_xor_1byte = ABSOLUTE(0x3f43f10);
   p33_and_1byte = ABSOLUTE(0x3f43f14);

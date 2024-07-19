@@ -20,17 +20,12 @@
 /**************************************************** power_param *********************************************************/
 const struct low_power_param power_param = {
     //sniff时芯片是否进入低功耗
-    .config         = 1,
-
+    .config         = TCFG_LOWPOWER_LOWPOWER_SEL,
     //外接晶振频率
     .btosc_hz       = 24000000,
-
     .vddiom_lev     = VDDIOM_VOL_CONFIG,
-
     .vddiow_lev     = 0,
-
     .osc_type       = OSC_TYPE_LRC,
-
 };
 
 /**************************************************** p33_io_wkup_param *********************************************************/
@@ -43,18 +38,20 @@ const struct p33_io_wkup_config port0 = {
 
 const struct p33_io_wkup_param wkup_param = {
     .filter = PORT_FLT_4ms,
+#if P33_IO_WKUP_IOMAP != NO_CONFIG_PORT
     .port[1] = &port0,
+#endif
 };
 
 void sleep_exit_callback()
 {
-    usb_phy_resume_force(0);
+    usb_iomode(0);
     putchar('>');
 }
 
 void sleep_enter_callback()
 {
-    usb_phy_suspend_force(0);
+    usb_iomode(1);
     putchar('<');
 }
 

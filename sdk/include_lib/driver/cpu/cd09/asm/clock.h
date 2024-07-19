@@ -86,8 +86,8 @@ void clock_dump(void);
 
 
 enum clk_mode {
-    CLOCK_MODE_ADAPTIVE = 0,
-    CLOCK_MODE_USR,
+    CLOCK_MODE_ADAPTIVE = 0,//自适应
+    CLOCK_MODE_USR,//用户自定义
 };
 
 void udelay(u32 us);
