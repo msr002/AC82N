@@ -3,6 +3,7 @@
 
 #include "typedef.h"
 
+void efuse_init();
 
 u32 efuse_get_vbg_trim();
 
