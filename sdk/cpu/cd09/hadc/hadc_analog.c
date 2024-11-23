@@ -117,7 +117,7 @@ static void hadc_avddr_trim(enum avddr_vol_sel avddr_vol)
     for (u32 i = 0; i < 16; i++) {
         SFR(JL_ADDA->AVDD_CON0, 25,  4,  i);//AVDDR_REF_S3-0
         mdelay(5);
-        avddr_value = adc_get_value_by_blocking(AD_ANA_PMU_CH_AVDDR_DIV_2, 8) * 4;
+        avddr_value = adc_get_value_by_blocking(AD_ANA_PMU_CH_AVDDR_DIV_4, 8) * 4;
         avddr_voltage = adc_value_to_voltage(vbg_value, avddr_value);
         offset_voltage = (avddr_voltage > 3000) ? (avddr_voltage - 3000) : (3000 - avddr_voltage);
         if (offset_voltage < min_offset) {

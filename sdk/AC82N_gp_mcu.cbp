@@ -18,11 +18,16 @@
 <Add option="-flto" />
 <Add option="-Os" />
 <Add option="-fallow-pointer-null" />
+<Add option="-Wincompatible-pointer-types" />
+<Add option="-Wundef" />
+<Add option="-Wformat" />
+<Add option="-nostrictpi32" />
 <Add option="-fprefer-gnu-section" />
 <Add option="-Wframe-larger-than=256" />
 <Add option="-Wall" />
 <Add option="-Wno-unused-variable" />
 <Add option="-Wno-unused-function" />
+<Add option="-Werror" />
 <Add option="-fms-extensions" />
 <Add option="-DSUPPORT_MS_EXTENSIONS" />
 <Add option="-w" />
@@ -48,9 +53,13 @@
 <Add directory="apps/common/iic_soft" />
 <Add directory="apps/gp_mcu/include" />
 <Add directory="cpu/cd09" />
+<Add directory="apps/common/cJSON" />
 <Add directory="apps/common/lcd" />
 <Add directory="apps/common/font" />
 <Add directory="apps/common/ui/resource" />
+<Add directory="apps/common/ui_platform" />
+<Add directory="apps/common/ui_platform/core" />
+<Add directory="include_lib/ui_platform" />
 <Add directory="apps/common/device" />
 <Add directory="apps/common/device/usb" />
 <Add directory="apps/common/device/usb/device" />
@@ -69,6 +78,7 @@
 <Add option="cpu/cd09/liba/system.a" />
 <Add option="cpu/cd09/liba/cpu.a" />
 <Add option="cpu/cd09/liba/ump3_dec_lib.a" />
+<Add option="cpu/cd09/liba/ui_platform.a" />
 <Add option="--end-group" />
 <Add option="-Tcpu/cd09/sdk.ld" />
 <Add option="-M=cpu/cd09/tools/sdk.map" />
@@ -94,6 +104,8 @@
 <Unit filename="apps/common/at_char/at_char_drv.h" />
 <Unit filename="apps/common/battery/battery.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/battery/battery.h" />
+<Unit filename="apps/common/cJSON/cJSON.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="apps/common/cJSON/cJSON.h" />
 <Unit filename="apps/common/debug/debug.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/decode/decode.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/decode/decode.h" />
@@ -157,6 +169,17 @@
 <Unit filename="apps/common/ui/resource/ui_resfile.h" />
 <Unit filename="apps/common/ui/ui_draw/ui_image.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/ui/ui_draw/ui_image.h" />
+<Unit filename="apps/common/ui_platform/core/ui_color.h" />
+<Unit filename="apps/common/ui_platform/core/ui_core.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="apps/common/ui_platform/core/ui_core.h" />
+<Unit filename="apps/common/ui_platform/core/ui_draw.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="apps/common/ui_platform/core/ui_draw.h" />
+<Unit filename="apps/common/ui_platform/core/ui_ll.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="apps/common/ui_platform/core/ui_ll.h" />
+<Unit filename="apps/common/ui_platform/ui_api.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="apps/common/ui_platform/ui_api.h" />
+<Unit filename="apps/common/ui_platform/ui_demo.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="apps/common/ui_platform/ui_demo.h" />
 <Unit filename="apps/gp_mcu/app_config.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/gp_mcu/app_main.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/gp_mcu/device_config.c"><Option compilerVer="CC"/></Unit>
@@ -298,5 +321,12 @@
 <Unit filename="include_lib/system/malloc.h" />
 <Unit filename="include_lib/system/spinlock.h" />
 <Unit filename="include_lib/system/timer.h" />
+<Unit filename="include_lib/ui_platform/all_image_data.h" />
+<Unit filename="include_lib/ui_platform/all_image_id.h" />
+<Unit filename="include_lib/ui_platform/all_image_info.h" />
+<Unit filename="include_lib/ui_platform/img_include.h" />
+<Unit filename="include_lib/ui_platform/img_typedef.h" />
+<Unit filename="include_lib/ui_platform/jlp_decoder.h" />
+<Unit filename="include_lib/ui_platform/res_file.h" />
 </Project>
 </CodeBlocks_project_file>

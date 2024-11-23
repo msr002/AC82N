@@ -57,6 +57,8 @@
 #define SSP_STACK           (0x3f09f00-(j32CPU_num-1)*SSP_STACK_OFFSET)
 #define USP_STACK           (0x3f08f00-(j32CPU_num-1)*SSP_STACK_OFFSET)
 
+extern u32 _IRQ_MEM_ADDR[];
+
 struct irq_info {
     u8 index;   //中断号
     u8 priority;//优先级

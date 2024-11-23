@@ -41,8 +41,8 @@ void uart_sync_demo_start(void)
 
     uart_rx_ptr = malloc(128);
     frame_ptr = (struct uart_frame *)malloc(64);
-    printf("uart_rx_ptr:%d\n", uart_rx_ptr);
-    printf("frame_ptr:%d\n", frame_ptr);
+    printf("uart_rx_ptr:%d\n", (u32)uart_rx_ptr);
+    printf("frame_ptr:%d\n", (u32)frame_ptr);
 
     const struct uart_dma_config dma = {
         .rx_timeout_thresh = 3 * 10000000 / 1000000, //单位:us,公式：3*10000000/baud(ot:3个byte时间)

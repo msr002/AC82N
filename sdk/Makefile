@@ -76,11 +76,16 @@ CFLAGS := \
 	-flto \
 	-Os \
 	-fallow-pointer-null \
+	-Wincompatible-pointer-types \
+	-Wundef \
+	-Wformat \
+	-nostrictpi32 \
 	-fprefer-gnu-section \
 	-Wframe-larger-than=256 \
 	-Wall \
 	-Wno-unused-variable \
 	-Wno-unused-function \
+	-Werror \
 	-fms-extensions \
 	-w \
 
@@ -120,9 +125,13 @@ INCLUDES := \
 	-Iapps/common/iic_soft \
 	-Iapps/gp_mcu/include \
 	-Icpu/cd09 \
+	-Iapps/common/cJSON \
 	-Iapps/common/lcd \
 	-Iapps/common/font \
 	-Iapps/common/ui/resource \
+	-Iapps/common/ui_platform \
+	-Iapps/common/ui_platform/core \
+	-Iinclude_lib/ui_platform \
 	-Iapps/common/device \
 	-Iapps/common/device/usb \
 	-Iapps/common/device/usb/device \
@@ -135,6 +144,7 @@ c_SRC_FILES := \
 	apps/common/at_char/at_char_app.c \
 	apps/common/at_char/at_char_drv.c \
 	apps/common/battery/battery.c \
+	apps/common/cJSON/cJSON.c \
 	apps/common/debug/debug.c \
 	apps/common/decode/decode.c \
 	apps/common/decode/voice.c \
@@ -174,6 +184,11 @@ c_SRC_FILES := \
 	apps/common/ui/resource/rle.c \
 	apps/common/ui/resource/ui_resfile.c \
 	apps/common/ui/ui_draw/ui_image.c \
+	apps/common/ui_platform/core/ui_core.c \
+	apps/common/ui_platform/core/ui_draw.c \
+	apps/common/ui_platform/core/ui_ll.c \
+	apps/common/ui_platform/ui_api.c \
+	apps/common/ui_platform/ui_demo.c \
 	apps/gp_mcu/app_config.c \
 	apps/gp_mcu/app_main.c \
 	apps/gp_mcu/device_config.c \
@@ -252,6 +267,7 @@ LFLAGS := \
 	cpu/cd09/liba/system.a \
 	cpu/cd09/liba/cpu.a \
 	cpu/cd09/liba/ump3_dec_lib.a \
+	cpu/cd09/liba/ui_platform.a \
 	--end-group \
 	-Tcpu/cd09/sdk.ld \
 	-M=cpu/cd09/tools/sdk.map \

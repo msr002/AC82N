@@ -1,0 +1,20 @@
+15x35_0.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_0.bmpbaskslash equal zero else
+config/example/15x35_0.bmp
+15x35_1.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_1.bmpbaskslash equal zero else
+config/example/15x35_1.bmp
+15x35_2.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_2.bmpbaskslash equal zero else
+config/example/15x35_2.bmp
+15x35_3.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_3.bmpbaskslash equal zero else
+config/example/15x35_3.bmp
+15x35_4.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_4.bmpbaskslash equal zero else
+config/example/15x35_4.bmp
+15x35_5.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_5.bmpbaskslash equal zero else
+config/example/15x35_5.bmp
+15x35_6.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_6.bmpbaskslash equal zero else
+config/example/15x35_6.bmp
+15x35_7.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_7.bmpbaskslash equal zero else
+config/example/15x35_7.bmp
+15x35_8.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_8.bmpbaskslash equal zero else
+config/example/15x35_8.bmp
+15x35_9.bmp|C:/Users/Administrator/Desktop/简易ui框架/ac82n_gp_mcu_sdk-v1.1.1/UI工程/UI界面/示例/project/config/example/15x35_9.bmpbaskslash equal zero else
+config/example/15x35_9.bmp

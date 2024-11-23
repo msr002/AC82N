@@ -1,0 +1,33 @@
+{
+    "histories": [
+        {
+            "PrjPath": "C:/Users/Administrator/Desktop/\u7b80\u6613ui\u6846\u67b6/ac82n_gp_mcu_sdk-v1.1.1/UI\u5de5\u7a0b/UI\u754c\u9762/\u793a\u4f8b/project/prj_2024-10-30.json",
+            "rotate": "0",
+            "mirror": "NONE",
+            "OutPath": "C:\\Users\\Administrator\\Desktop\\\u7b80\u6613ui\u6846\u67b6\\ac82n_gp_mcu_sdk-v1.1.1\\UI\u5de5\u7a0b\\output\\"
+        },
+        {
+            "PrjPath": "C:/Users/Administrator/Desktop/\u7b80\u6613ui\u6846\u67b6/ac82n_gp_mcu_sdk-v1.1.1/UI\u5de5\u7a0b/UI\u754c\u9762/\u793a\u4f8b/project/dial.json",
+            "rotate": "0",
+            "mirror": "NONE",
+            "OutPath": "C:\\Users\\Administrator\\Desktop\\\u7b80\u6613ui\u6846\u67b6\\ac82n_gp_mcu_sdk-v1.1.1\\UI\u5de5\u7a0b\\output\\"
+        },
+        {
+            "PrjPath": "C:/Users/Administrator/Desktop/\u7b80\u6613ui\u6846\u67b6/AC82N-UI\u5de5\u7a0b/UI\u754c\u9762/\u7535\u5b50\u70df\u754c\u9762/project/dial.json",
+            "rotate": "0",
+            "mirror": "NONE",
+            "OutPath": "C:\\Users\\Administrator\\Desktop\\\u7b80\u6613ui\u6846\u67b6\\AC82N-UI\u5de5\u7a0b\\output\\"
+        },
+        {
+            "PrjPath": "F:/\u9879\u76ee/AD156A\u7535\u5b50\u70df/AD15-release_v1.8.0-smoke-voice/UI\u5de5\u7a0b/UI\u754c\u9762/\u7535\u5b50\u70df\u754c\u9762/project/dial.json",
+            "rotate": "0",
+            "mirror": "NONE",
+            "OutPath": "F:\\\u9879\u76ee\\AD156A\u7535\u5b50\u70df\\AD15-release_v1.8.0-smoke-voice\\UI\u5de5\u7a0b\\output\\"
+        }
+    ],
+    "all_image_data": true,
+    "all_image_id": true,
+    "all_image_info": true,
+    "img_include": true,
+    "img_typedef": true
+}

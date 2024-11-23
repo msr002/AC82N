@@ -159,4 +159,23 @@
 
 #define TCFG_OTG_DET_INTERVAL               50
 
+
+//下面为未定义宏处理
+#ifndef TCFG_USB_CUSTOM_HID_ENABLE
+#define TCFG_USB_CUSTOM_HID_ENABLE          0
+#endif
+
+#ifndef TCFG_TYPEC_EARPHONE_TEST_FILTER
+#define TCFG_TYPEC_EARPHONE_TEST_FILTER     0
+#endif
+
+#ifndef TCFG_DEV_MANAGER_ENABLE
+#define TCFG_DEV_MANAGER_ENABLE             0
+#endif
+
+#ifndef TCFG_USB_SLAVE_USER_HID
+#define TCFG_USB_SLAVE_USER_HID             0
+#endif
+
+
 #endif

@@ -86,6 +86,8 @@ static const u8 sMassDescriptor[] = {  //<Interface & Endpoint Descriptor
 #define     CPU_NAME    'B','R','2','9'
 #elif defined(CONFIG_CPU_CD09)
 #define     CPU_NAME    'C','D','0','9'
+#elif defined(CONFIG_CPU_MC03)
+#define     CPU_NAME    'M','C','0','3'
 #else
 #define     CPU_NAME    'U','K','N','W'
 /* #error "not define cpu name" */
