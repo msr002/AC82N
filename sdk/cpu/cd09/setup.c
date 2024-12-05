@@ -127,6 +127,8 @@ int main(void)
     clk_voltage_init(CLOCK_MODE_ADAPTIVE, DVDD_VOL_SEL_123V);
     //clock init
     clk_early_init(CLOCK_PLL_REF_LRC200K, 200000, TCFG_CLOCK_PLL_HZ);
+
+    efuse_init();
     clk_set("lsb", TCFG_CLOCK_LSB_HZ);
     clk_set("sys", TCFG_CLOCK_SYS_HZ);
 
