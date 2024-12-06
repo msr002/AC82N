@@ -248,7 +248,7 @@ struct segment_code_lcd_platform_data {
     enum lcd_seg_index dot_seg;     //跳秒脚对应的seg口(使用OSL_CLK时钟时才有效)
     u8   lcd_com_en;                //设置使用的com的IO, bit0~bit5 对应 com0~com5
     u32  lcd_seg_en;                //设置使用的seg的IO, bit0~bit26 对应 seg0~seg26
-    u8   ctu_en;                    //0:连续模式(CPU控制) 1:断续模式(ie=1)
+    u8   ctu_en;                    //1:连续模式(CPU控制) 0:断续模式(ie=1)
     void (*isr_cb)(void);           //断续模式时,中断回调函数
 };
 

@@ -59,7 +59,7 @@ void *usb_alloc_ep_dmabuffer(const usb_dev usb_id, u32 ep, u32 dma_size)
     ep_buffer = (u8 *)malloc(dma_size + 4);
     ASSERT(ep_buffer, "usb_alloc_ep_dmabuffer ep_buffer = NULL!!!, _ep = %x, dma_size = %d\n", ep, dma_size);
 
-    log_info("ep_buffer = %x, ep = %x, dma_size = %d\n", ep_buffer, ep, dma_size);
+    log_info("ep_buffer = %x, ep = %x, dma_size = %d\n", (u32)ep_buffer, ep, dma_size);
 
     return ep_buffer;
 }
@@ -369,7 +369,7 @@ u32 usb_config(const usb_dev usb_id)
         usb_config_var = &_usb_config_var;
 #endif
     }
-    log_debug("zalloc: usb_config_var = %x\n", usb_config_var);
+    log_debug("zalloc: usb_config_var = %x\n", (u32)usb_config_var);
 
     usb_var_init(usb_id, &(usb_config_var->usb_ep_addr));
     usb_setup_init(usb_id, &(usb_config_var->usb_setup), usb_config_var->usb_setup_buffer);
@@ -378,12 +378,12 @@ u32 usb_config(const usb_dev usb_id)
 
 u32 usb_release(const usb_dev usb_id)
 {
-    log_debug("free zalloc: usb_config_var = %x\n", usb_id, usb_config_var);
+    log_debug("free zalloc: usb_id = %d, usb_config_var = %x\n", usb_id, (u32)usb_config_var);
     usb_var_init(usb_id, NULL);
     usb_setup_init(usb_id, NULL, NULL);
 #if USB_MALLOC_ENABLE
     if (usb_config_var) {
-        log_debug("free: usb_config_var = %x\n", usb_config_var);
+        log_debug("free: usb_config_var = %x\n", (u32)usb_config_var);
         free(usb_config_var);
     }
 #endif

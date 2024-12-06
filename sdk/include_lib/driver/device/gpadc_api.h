@@ -85,6 +85,7 @@ void adc_dma_exit_single_ch_sample(enum AD_CH ch);
  * @brief 阻塞CPU模式采集，打断ADC转换队列，立即获取对应通道的ADC值
  * @ch ADC通道
  * @return 返回通道ADC值
+ * @note 不支持中断调用
  */
 s16 adc_get_value_by_blocking(enum AD_CH ch, u8 times);
 
@@ -92,6 +93,7 @@ s16 adc_get_value_by_blocking(enum AD_CH ch, u8 times);
  * @brief 阻塞CPU模式采集，打断ADC转换队列，立即获取对应通道的电压值，内部做了滤波取平均处理
  * @ch ADC通道
  * @return 返回通道ADC电压
+ * @note 不支持中断调用
  */
 s16 adc_get_voltage_by_blocking(enum AD_CH ch, u8 times);
 

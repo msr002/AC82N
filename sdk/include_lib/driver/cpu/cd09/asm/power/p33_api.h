@@ -114,6 +114,15 @@ u8 get_vddiow_vol_sel();
 /****************************************************************/
 bool is_pinr_en();
 u8 get_pinr_port();
+/**
+  * @brief gpio_longpress_pin0_reset_config
+  *
+  * @param pin 任意GPIO
+  * @param level 0(下降沿触发) 1(上升沿触发)
+  * @param time 0(disable) 1 2 4 8 16单位为秒
+  * @param relase 0(等待电平翻转后复位) 1(立即复位)
+  * @param protect 0(关闭写 保护) 1(打开写保护)
+  */
 void gpio_longpress_pin0_reset_config(u32 pin, u32 level, u32 time, u8 release, u8 protect);
 bool is_mclr_en();
 

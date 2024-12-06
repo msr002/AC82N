@@ -76,11 +76,16 @@ CFLAGS := \
 	-flto \
 	-Os \
 	-fallow-pointer-null \
+	-Wincompatible-pointer-types \
+	-Wundef \
+	-Wformat \
+	-nostrictpi32 \
 	-fprefer-gnu-section \
 	-Wframe-larger-than=256 \
 	-Wall \
 	-Wno-unused-variable \
 	-Wno-unused-function \
+	-Werror \
 	-fms-extensions \
 	-w \
 

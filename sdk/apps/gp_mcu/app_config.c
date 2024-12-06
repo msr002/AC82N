@@ -22,6 +22,7 @@ const int config_asser          = 0;
 #else
 const int config_asser          = 1;
 #endif
+
 /*
  sfc频率配置:96M or 80M or 64M
  IOVDD>1.65V SFC配置不超过64Mhz

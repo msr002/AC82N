@@ -18,11 +18,16 @@
 <Add option="-flto" />
 <Add option="-Os" />
 <Add option="-fallow-pointer-null" />
+<Add option="-Wincompatible-pointer-types" />
+<Add option="-Wundef" />
+<Add option="-Wformat" />
+<Add option="-nostrictpi32" />
 <Add option="-fprefer-gnu-section" />
 <Add option="-Wframe-larger-than=256" />
 <Add option="-Wall" />
 <Add option="-Wno-unused-variable" />
 <Add option="-Wno-unused-function" />
+<Add option="-Werror" />
 <Add option="-fms-extensions" />
 <Add option="-DSUPPORT_MS_EXTENSIONS" />
 <Add option="-w" />

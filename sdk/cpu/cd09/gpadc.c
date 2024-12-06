@@ -161,6 +161,7 @@ void adc_dma_config(void)
     SFR(JL_ADC->DMA_CON0, 12, 1, 1); //buf clr
     SFR(JL_ADC->DMA_CON0, 14, 1, 1); //clr pend
     SFR(JL_ADC->DMA_CON0, 0, 1, 1); //dma ie
+    //初始化dma采集,关掉数字EN,dma_adr恢复到dile状态,内部状态机回到IDLE.这样状态机和dma_adr就对得上
     SFR(JL_ADC->ADC_CON, 31, 1, 0);
     SFR(JL_ADC->ADC_CON, 31, 1, 1);
     SFR(JL_ADC->DMA_CON1, 0, 16, __this->dma_ch_en); //kst

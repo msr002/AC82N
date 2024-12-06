@@ -34,7 +34,7 @@ static int update_send_user_data_do(void *priv, void *data, u16 len)
 
 static int update_regiest_recieve_cbk(void *priv, void *cbk)
 {
-    printf("%s, %x\n", __func__, cbk);
+    printf("%s, %x\n", __func__, (u32)cbk);
     rcsp_hid_recieve_callback = cbk;
     return 0;
 }
