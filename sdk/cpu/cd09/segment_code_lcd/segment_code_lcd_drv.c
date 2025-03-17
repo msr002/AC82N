@@ -11,6 +11,7 @@
 struct segment_code_lcd_var {
     u8 init;
     u32 disp_buffer[6];//显示缓存,最大6com
+    u32 save_buffer[6];//记忆当前显示的内容
     const struct segment_code_lcd_platform_data *usr_data;
 };
 
@@ -346,6 +347,11 @@ void segment_code_lcd_disp_update(void)
     }
     for (i = 0; i < LCD_COM_MAX; i++) {
         if (__this->usr_data->lcd_com_en & BIT(i)) {
+            //缓存和显示不一致时才刷新
+            if (__this->save_buffer[i] == __this->disp_buffer[i]) {
+                continue;
+            }
+            __this->save_buffer[i] = __this->disp_buffer[i];
             if (i < 4) {
                 p33_tx_nbyte(P3_SEG0_DAT0 + (i - 0) * 4, (u8 *)&__this->disp_buffer[i], 4);
             } else {
@@ -429,6 +435,8 @@ void segment_code_lcd_init(const struct segment_code_lcd_platform_data *lcd_dat)
         LCD_IE_EN(1);//IE=1
         LCD_CTU_EN(0);//断续推屏
     }
+
+    memset(__this->save_buffer, 0xff, sizeof(__this->save_buffer));
 
     //清屏
     segment_code_lcd_disp_clear();

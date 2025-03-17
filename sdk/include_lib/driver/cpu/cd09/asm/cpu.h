@@ -193,19 +193,31 @@ extern void cpu_assert_debug();
 extern const int config_asser;
 
 #define ASSERT(a,...)   \
-		do { \
-			if(config_asser){\
-				if(!(a)){ \
-					printf("file:%s, line:%d\n", __FILE__, __LINE__); \
-					printf("ASSERT-FAILD: "__VA_ARGS__); \
-					cpu_assert_debug(); \
-				} \
-			}else {\
-				if(!(a)){ \
-					system_reboot(ASSERT_FLAG);\
-				}\
-			}\
-		}while(0);
+        do { \
+            if(config_asser) {\
+                if(!(a)) { \
+                    printf("file:%s, line:%d\n", __FILE__, __LINE__); \
+                    printf("ASSERT-FAILD: "__VA_ARGS__); \
+                    cpu_assert_debug(); \
+                } \
+            } else {\
+                if(!(a)) { \
+                    system_reboot(ASSERT_FLAG);\
+                }\
+            }\
+        } while(0);
+
+//release 会被优化掉，不生成任何代码
+#define assert_d(a,...)   \
+        do { \
+            if(config_asser) {\
+                if(!(a)) { \
+                    printf("file:%s, line:%d\n", __FILE__, __LINE__); \
+                    printf("ASSERT-FAILD: "__VA_ARGS__); \
+                    cpu_assert_debug(); \
+                } \
+            } \
+        } while(0);
 
 #endif //__ASSEMBLY__
 

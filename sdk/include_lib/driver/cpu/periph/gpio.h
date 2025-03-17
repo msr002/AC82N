@@ -19,6 +19,8 @@ enum gpio_mode {
     PORT_INPUT_PULLDOWN_10K = 0x21,
     PORT_INPUT_PULLDOWN_100K,
     PORT_INPUT_PULLDOWN_1M,
+
+    PORT_KEEP_STATE = 0x30,
 };
 
 enum gpio_drive_strength {

@@ -52,6 +52,7 @@ struct gpadc_info_t {
     u8 cur_ch;			  //cpu_mode adc采集队列当前编号
     u8 dma_conti_mode;	  //dma 单通道采集模式标志
     u16 adc_vbg;		  //vbg ad_value
+    u16 scan_timer;		  //扫描定时器
     u16 dma_ch_en;		  //dma_mode 16个通道的使能标志
     u16 dma_ch_num;		  //dma_mode 当前采集通道总数
     u16 *dma_badr_buf;	  //dma_mode dma_buf
@@ -153,7 +154,7 @@ void adc_dma_config(void)
     }
 
     //sp_rate config
-    sp_rate = (__this->dma_ch_num + 1) * (10 + (6 + ADC_BIT_SEL * 2) * 2) + (19 - __this->dma_ch_num);
+    sp_rate = (__this->dma_ch_num + 1) * (10 + ADC_BIT_SEL * 2) + (19 - __this->dma_ch_num);
     SFR(JL_ADC->DMA_CON1, 16, 16, sp_rate);
 
     SFR(JL_ADC->DMA_CON0, 2, 1, 0);  //chl log en
@@ -356,23 +357,25 @@ static void adc_isr(void)
     //cpu mode
     if (JL_ADC->ADC_CON & BIT(15)) {
         SFR(JL_ADC->ADC_CON, 13, 1, 0); //ie
-        if (__this->cur_ch < ADC_MAX_CH) {
-            adc_queue[__this->cur_ch].adc_value = adc_get_res();
-            if ((adc_queue[__this->cur_ch].ch & ADC_CH_MASK_TYPE_SEL) == AD_DIFF_TEST) {
-                adc_queue[__this->cur_ch].adc_value -= (AD_MAX_VALUE / 2);
-                adc_queue[__this->cur_ch].adc_value <<= 1;
+        if ((!__this->dma_conti_mode) && (!__this->blocking)) {
+            if (__this->cur_ch < ADC_MAX_CH) {
+                adc_queue[__this->cur_ch].adc_value = adc_get_res();
+                if ((adc_queue[__this->cur_ch].ch & ADC_CH_MASK_TYPE_SEL) == AD_DIFF_TEST) {
+                    adc_queue[__this->cur_ch].adc_value -= (AD_MAX_VALUE / 2);
+                    adc_queue[__this->cur_ch].adc_value <<= 1;
+                }
+                if (adc_queue[__this->cur_ch].ch == AD_ANA_PMU_CH_VBG) {
+                    __this->adc_vbg = adc_queue[__this->cur_ch].adc_value; //update vbg value
+                }
+                adc_queue[__this->cur_ch].voltage = adc_value_to_voltage(__this->adc_vbg, adc_queue[__this->cur_ch].adc_value);
             }
-            if (adc_queue[__this->cur_ch].ch == AD_ANA_PMU_CH_VBG) {
-                __this->adc_vbg = adc_queue[__this->cur_ch].adc_value; //update vbg value
-            }
-            adc_queue[__this->cur_ch].voltage = adc_value_to_voltage(__this->adc_vbg, adc_queue[__this->cur_ch].adc_value);
-        }
 
-        __this->cur_ch = adc_get_next_ch();
-        if (__this->cur_ch < ADC_MAX_CH) {
-            adc_sample(adc_queue[__this->cur_ch].ch);
-            SFR(JL_ADC->ADC_CON, 14, 1, 1); //clr pending
-            SFR(JL_ADC->ADC_CON, 13, 1, 1); //ie
+            __this->cur_ch = adc_get_next_ch();
+            if (__this->cur_ch < ADC_MAX_CH) {
+                adc_sample(adc_queue[__this->cur_ch].ch);
+                SFR(JL_ADC->ADC_CON, 14, 1, 1); //clr pending
+                SFR(JL_ADC->ADC_CON, 13, 1, 1); //ie
+            }
         }
     }
     asm("csync");
@@ -496,6 +499,11 @@ void adc_dma_enter_single_ch_sample(enum AD_CH ch, void (*gpadc_dma_irq_callback
     u16 sp_rate;
     u8 dma_ch_sel = cpu_2_dma_ch(ch);
 
+    if (__this->dma_conti_mode) {
+        log_error("dma conti working ! ! !\n");
+        return;
+    }
+
     if (dma_ch_sel == ARRAY_SIZE(dma_ch_table)) {
         log_error("dma adc add err\n");
         return;
@@ -528,8 +536,16 @@ void adc_dma_enter_single_ch_sample(enum AD_CH ch, void (*gpadc_dma_irq_callback
         adc_dma_close();
         return;
     }
+
+    SFR(JL_ADC->ADC_CON, 13, 1, 0); //ie
+    while (!(JL_ADC->ADC_CON & BIT(15))) {}
+    if (__this->dma_ch_en) {
+        SFR(JL_ADC->DMA_CON0, 0, 1, 0); //dma ie
+        SFR(JL_ADC->DMA_CON1, 0, 16, 0); //chl en
+        while (!(JL_ADC->DMA_CON0 & BIT(15))) {}
+    }
     adc_clk_init(ADC_DMA_CONTI_CLK);
-    sp_rate = (1 + 1) * (10 + (6 + ADC_BIT_SEL * 2) * 2) + (19 - 1);
+    sp_rate = 10 + ADC_BIT_SEL * 2;
     SFR(JL_ADC->DMA_CON1, 16, 16, sp_rate);
 
     SFR(JL_ADC->DMA_CON0, 1, 1, 1);
@@ -545,8 +561,13 @@ void adc_dma_enter_single_ch_sample(enum AD_CH ch, void (*gpadc_dma_irq_callback
  */
 void adc_dma_exit_single_ch_sample(enum AD_CH ch)
 {
-    SET_SENSE_GAIN(0);
+    SFR(JL_ADC->DMA_CON0, 0, 1, 0); //dma ie
+    SFR(JL_ADC->DMA_CON1, 0, 16, 0); //chl en
+    while (!(JL_ADC->DMA_CON0 & BIT(15))) {}
+    SFR(JL_ADC->DMA_CON0, 1, 1, 0);
     adc_clk_init(ADC_CLK);
+
+    SET_SENSE_GAIN(0);
     SFR(JL_ADC->DMA_CON0, 0, 1, 0); //dma ie
     for (u8 i = 0; i < 16; i++) {
         if (adc_dma_queue[i].ch == ch) {
@@ -559,7 +580,6 @@ void adc_dma_exit_single_ch_sample(enum AD_CH ch)
             break;
         }
     }
-    __this->dma_conti_mode = 0;
 
     if (__this->dma_conti_buf) {
         free(__this->dma_conti_buf);
@@ -569,7 +589,7 @@ void adc_dma_exit_single_ch_sample(enum AD_CH ch)
 
     adc_dma_config();
 
-    SFR(JL_ADC->DMA_CON0, 1, 1, 0);
+    __this->dma_conti_mode = 0;
 }
 
 /*
@@ -577,7 +597,7 @@ void adc_dma_exit_single_ch_sample(enum AD_CH ch)
  */
 void adc_scan(void *priv)
 {
-    if ((__this->cur_ch != ADC_MAX_CH) || __this->blocking) {
+    if ((__this->cur_ch != ADC_MAX_CH) || __this->blocking || __this->dma_conti_mode) {
         return;
     }
 
@@ -676,6 +696,11 @@ void adc_uninit(void)
     JL_ADC->DMA_BADR = 0;
     VBG_BUFFER_AND_TEST_EN(0);
     PMU_TOADC_AND_DET_EN(0);
+    if (__this->scan_timer) {
+        usr_timer_del(__this->scan_timer);
+        __this->scan_timer = 0;
+    }
+    __this->init_ok = 0;
 }
 
 /*
@@ -732,22 +757,46 @@ void adc_init(void)
     adc_add_sample_ch(TCFG_BAT_AD_CHANNEL);
 #endif
 
-    adc_scan(NULL);
-    usr_timer_add(NULL, adc_scan, 10, 0);
+    if (!__this->scan_timer) {
+        adc_scan(NULL);
+        __this->scan_timer = usr_timer_add(NULL, adc_scan, 10, 0);
+    }
     __this->init_ok = 1;
 }
 
 /*
  * @brief when clock sw, adc clk reinitialize
  */
+static u16 dma_ch_en;
 static void clock_critical_enter(void)
 {
-
+    if (__this->init_ok) {
+        __this->blocking = 1;
+        dma_ch_en = (u16)JL_ADC->DMA_CON1;
+        SFR(JL_ADC->ADC_CON, 13, 1, 0); //ie
+        SFR(JL_ADC->DMA_CON0, 0, 1, 0); //dma ie
+        SFR(JL_ADC->DMA_CON1, 0, 16, 0); //chl en
+        while (!(JL_ADC->ADC_CON & BIT(15))) {}
+        if (dma_ch_en) {
+            while (!(JL_ADC->DMA_CON0 & BIT(15))) {}
+        }
+    }
 }
 static void clock_critical_exit(void)
 {
     if (__this->init_ok) {
-        adc_clk_init(ADC_CLK);
+        if (__this->dma_conti_mode) {
+            SFR(JL_ADC->DMA_CON0, 1, 1, 0);
+            adc_clk_init(ADC_DMA_CONTI_CLK);
+            SFR(JL_ADC->DMA_CON0, 1, 1, 1);
+        } else {
+            adc_clk_init(ADC_CLK);
+        }
+        if (dma_ch_en) {
+            SFR(JL_ADC->DMA_CON0, 0, 1, 1); //dma ie
+            SFR(JL_ADC->DMA_CON1, 0, 16, dma_ch_en); //kst
+        }
+        __this->blocking = 0;
     }
 }
 LSB_CRITICAL_HANDLE_REG(saradc, clock_critical_enter, clock_critical_exit)

@@ -244,7 +244,7 @@ int spi_set_baud(hw_spi_dev spi, u32 baud)
     u32 sysclk;
 
     sysclk = clk_get("spi");
-    log_debug("spi clock source freq %lu", sysclk);
+    log_debug("spi clock source freq %lu", (unsigned long)sysclk);
     if (sysclk < baud) {
         spi_w_reg_baud(spi_regs[spi], 0);
         return -EINVAL;

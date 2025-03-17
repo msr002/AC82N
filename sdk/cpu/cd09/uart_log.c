@@ -2,31 +2,6 @@
 #include "app_config.h"
 #include "uart_v2.h"
 
-#if 0
-#define DEBUG_UART  JL_UART0/*{{{*/
-#define UART_CLK    clk_get("uart")
-
-void putbyte(char a)
-{
-    if (DEBUG_UART->CON0 & BIT(0)) {
-        DEBUG_UART->BUF = a;
-        __asm__ volatile("csync");
-        while ((DEBUG_UART->CON0 & BIT(15)) == 0);
-        DEBUG_UART->CON0 |= BIT(13);
-    }
-}
-
-void uart_log_init(void)
-{
-    gpio_set_mode(IO_PORT_SPILT(TCFG_DB_UART_TX_PORT), PORT_OUTPUT_HIGH);
-    gpio_set_function(IO_PORT_SPILT(TCFG_DB_UART_TX_PORT), PORT_FUNC_UART0_TX);
-
-    DEBUG_UART->BAUD = (UART_CLK / TCFG_DB_UART_BAUDRATE) / 4 - 1;
-    DEBUG_UART->CON0 = BIT(13) | BIT(12) | BIT(0);
-    DEBUG_UART->CON0 |= BIT(13);//清Tx pending
-}/*}}}*/
-#endif
-
 #define     DEBUG_UART_NUM  0
 static u8 uart_mode = 0;        //0:typical putbyte, 1:exception putbyte
 #define     DEBUG_UART_DMA_EN   0//禁止使用dma模式
@@ -68,7 +43,7 @@ void uart_log_init()
 
 static void __putbyte(char a)
 {
-#if DEBUG_UART_DMA_EN
+#if 0//DEBUG_UART_DMA_EN
 
     debug_uart_buf[uart_buffer_index][pos] = a;
     pos++;

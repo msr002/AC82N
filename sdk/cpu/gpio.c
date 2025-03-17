@@ -1,6 +1,6 @@
 #include "gpio.h"
 
-/* #define LOG_TAG_CONST   GPIO */
+#define LOG_TAG_CONST   GPIO
 #define LOG_TAG         "[gpio]"
 #include "debug.h"
 
@@ -256,7 +256,11 @@ enum gpio_drive_strength  gpio_get_drive_strength(enum gpio_port port, u32 pin)
     u8 gpio_d_strength = 0;
     for (u8 i = 0; i < 16; i++) { //group num:16
         if (pin & BIT(i)) {
+#if defined(GPIO_NEW_PUPDHD_EN) && GPIO_NEW_PUPDHD_EN
+            gpio_d_strength  = (hd_value >> (i * 2)) & 0x03;
+#else
             gpio_d_strength  = ((hd_value & BIT(i + 16)) >> i >> 15) | ((hd_value & BIT(i)) >> i);
+#endif
             /* printf("PORT%c:%d,drive_strength:%d(0x%x)\n", port + 'A', i, gpio_d_strength, hd_value); */
             return gpio_d_strength;//return 第一个io
         }
