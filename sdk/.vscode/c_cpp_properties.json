@@ -5,7 +5,6 @@
             "compilerPath": "C:/JL/pi32/bin/clang.exe",
             "cppStandard": "c++11",
             "defines": [
-                "SUPPORT_MS_EXTENSIONS",
                 "CONFIG_RELEASE_ENABLE",
                 "CONFIG_CPU_CD09",
                 "CONFIG_CBUF_IN_MASKROM",
@@ -42,7 +41,8 @@
                 "${workspaceFolder}/apps/common/device/usb",
                 "${workspaceFolder}/apps/common/device/usb/device",
                 "${workspaceFolder}/apps/common/device/usb/host",
-                "${workspaceFolder}/C:/JL/pi32/include/libc"
+                "${workspaceFolder}/C:/JL/pi32/include/libc",
+                "C:/JL/pi32/include/libc"
             ],
             "intelliSenseMode": "clang-x86",
             "name": "AC82N_gp_mcu"

@@ -188,6 +188,12 @@ void usr_timer_reset(u16 id);
 */
 void usr_timer_dump(void);
 
+/**
+ * @brief 打印当前系统运行时间
+ * @note
+ */
+void sys_timer_dump_time(void);
+
 /*-----------------------------------------------------------*/
 
 #endif

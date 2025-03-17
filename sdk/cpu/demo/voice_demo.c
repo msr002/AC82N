@@ -6,8 +6,6 @@ void voice_test_demo(void)
 {
     printf("\n***** VOICE module test begin *****\n");
 
-    decode_init();
-
     // 在该接口内添加音频到播放列表后开始播放
     app_play_set_and_begin();
 
