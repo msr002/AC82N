@@ -157,7 +157,7 @@ void ui_del_page_hidden_state(ui_page_t *page)
 void ui_set_disp_page(ui_page_t *page)
 {
     ui_get_disp_drv()->disp_page = page;
-    log_info("disp page 0x%x", ui_get_disp_drv()->disp_page);
+    log_info("disp page 0x%x", (u32)ui_get_disp_drv()->disp_page);
 }
 
 void ui_res_file_register(void)

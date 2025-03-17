@@ -108,7 +108,7 @@ void app_main(void)
 {
     bool ret;
     struct sys_event event;
-    log_info("app_main!\n");
+    log_info("app_main !\n");
 
     onchip_device_init();
 
@@ -125,6 +125,7 @@ void app_main(void)
 #endif
         ret = sys_event_get(&event);
         if (ret == FALSE) {
+            ___idle;//无事件响应,系统进入idle
             continue;
         }
         switch (event.type) {

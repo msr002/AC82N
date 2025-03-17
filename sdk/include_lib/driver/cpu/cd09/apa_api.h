@@ -24,6 +24,7 @@
 typedef int (*apa_func)(void *priv, void *buf, u32 len);
 
 typedef struct _APA_INF {
+    u8 ac_dit;
     u8 apa_p_mode;
     u8 apa_n_mode;
     u8 pwm_mode;

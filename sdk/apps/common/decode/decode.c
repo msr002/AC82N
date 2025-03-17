@@ -8,8 +8,6 @@
 * @copyright    Copyright:(c)JIELI  2011-2020  @ , All Rights Reserved.
  */
 
-#include "apa_api.h"
-#include "dac_api.h"
 #include "circular_buf.h"
 #include "decode.h"
 #include "app_config.h"
@@ -18,6 +16,7 @@
 #include "voice.h"
 #include "asm/hadc.h"
 #include "if_decoder_ctrl.h"
+#include "resample_api.h"
 
 #define LOG_TAG_CONST   DECODE
 #define LOG_TAG	        "[UMP3_DEC]"
@@ -28,6 +27,7 @@
 #define DECODE_OUTPUT_WAY			DECODE_OUTPUT_APA //音频播放输出配置
 
 #if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_APA)
+#include "apa_api.h"
 #define DECODE_REG_VOL_TAB			APA_REG_VOL_TAB
 #define DECODE_GET_MAX_VOL			APA_GET_MAX_VOL
 #define DECODE_SET_MAX_VOL			APA_SET_MAX_VOL
@@ -40,6 +40,7 @@
 #define DECODE_DEFAULT_SR      		(32000) //初始化的采样率
 #define decode_drv					apa_drv
 #else
+#include "dac_api.h"
 #define DAC_PA_MUTE_PORT			IO_PORTA_01
 #define DECODE_REG_VOL_TAB			DAC_REG_VOL_TAB
 #define DECODE_GET_MAX_VOL			DAC_GET_MAX_VOL
@@ -66,17 +67,14 @@ struct _decode_info {
     volatile u8 decode_status;
     SDFILE *decode_fp;
     u8 *ump3_decode_buf;
+    u8 *pcm_obuf;
     audio_decoder_ops *ump3_ops;
+    RS_STUCT_API *rs_ops;
+    u8 *rs_buf;
     u8 init_ok;
 };
-static struct _decode_info decode_info = {
-    .decode_fp = NULL,
-    .ump3_decode_buf = NULL,
-    .ump3_ops = NULL,
-};
+static struct _decode_info decode_info;
 #define __this (&decode_info)
-
-static u8 pcm_obuf[OBUF_SIZE];
 
 //数字音量等级表
 const u16 digital_vol_tab[MAX_SYS_VOL + 1] = {
@@ -124,6 +122,18 @@ static int ump3_dec_input(void *priv, u32 addr, void *buf, int len, u8 type)
  */
 static u32 ump3_dec_output(void *priv, void *data, int len)
 {
+    if (__this->rs_buf) {
+        return __this->rs_ops->run((u32 *)__this->rs_buf, (short *)data, len);
+    } else {
+        return cbuf_write(&(__this->decode_cbuf), (u8 *)data, len);
+    }
+}
+
+/*
+ * @brief 重采样数据输出函数
+ */
+static int resample_output(void *priv, void *data, int len)
+{
     return cbuf_write(&(__this->decode_cbuf), (u8 *)data, len);
 }
 
@@ -131,14 +141,13 @@ static u32 ump3_dec_output(void *priv, void *data, int len)
  * @brief 写数和触发解码器解码函数
  * @param buf: 写数存入的buf指针，len: 写入数据长度
  */
-__attribute__((noinline))
 static int decode_isr_callback(void *priv, void *buf, u32 len)
 {
     u32 buf_len;
 
     memset(buf, 0, len);
 
-    if (__this->play_status == MAD_STOP) {
+    if (__this->play_status != MAD_PLAY) {
         return 0;
     }
 
@@ -147,13 +156,18 @@ static int decode_isr_callback(void *priv, void *buf, u32 len)
     cbuf_read(&(__this->decode_cbuf), buf, buf_len);
 
     if (__this->decode_cbuf.data_len < DEC_THRESHOLD_VALUE) {
-        if (__this->play_status == MAD_PLAY && (__this->decode_status == DEC_ING)) {
+        if (__this->decode_status == DEC_ING) {
             bit_set_swi(DECODE_SOFT_ISR);
         }
     }
 
     decode_drv->vol_ctrl(buf, buf_len);
 
+    //解码结束并且缓存消耗完成时,发送播放结束消息
+    if ((buf_len == 0) && (__this->decode_status == DEC_END)) {
+        __this->play_status = MAD_END;
+        sys_msg_event_notify(MSG_EVENT_DECODE_END, 0);
+    }
     return 0;
 }
 
@@ -166,7 +180,6 @@ static void decode_run(void)
     if (__this->decode_status == DEC_ING) {
         if (__this->ump3_ops->run(__this->ump3_decode_buf, 0)) {//0:正常播放 1:快进 2:快退
             __this->decode_status = DEC_END;
-            sys_msg_event_notify(MSG_EVENT_DECODE_END, 0);
         }
     }
     bit_clr_swi(DECODE_SOFT_ISR);
@@ -175,23 +188,21 @@ static void decode_run(void)
 /*
  * @brief 初始化解码器
  */
-__attribute__((noinline))
 void decode_init(void)
 {
-    u8 ie_en;
     u8 vol;
-    u32 ump3_dec_buf_size;
 
     if (__this->init_ok) {
         return;
     }
 
-    ie_en = 0;
     vol = DEFUAL_SYS_VOL;
-
-    cbuf_init(&(__this->decode_cbuf), pcm_obuf, OBUF_SIZE);
-
     __this->play_status = MAD_STOP;
+    __this->ump3_ops = get_ump3_ops();
+    assert_d(__this->ump3_ops);
+
+    __this->rs_ops = get_resample_context();
+    assert_d(__this->rs_ops);
 
     request_irq(DECODE_SOFT_ISR, 0, (void *)decode_run, 0);
 
@@ -205,6 +216,7 @@ void decode_init(void)
         .apa_p_mode = APA_PWM_MODE,
         .apa_n_mode = APA_PWM_MODE,
         .dcc_en = 1,
+        .ac_dit = 0,
     };
 #else
     DAC_INF info = {
@@ -226,25 +238,6 @@ void decode_init(void)
     decode_drv->ioctrl((void *)&vol, DECODE_SET_CUR_VOL);
     decode_drv->ioctrl((void *)digital_vol_tab, DECODE_REG_VOL_TAB);
     decode_drv->open(&info);
-    decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
-    decode_drv->analog_close();
-
-    bit_clr_ie(DECODE_SOFT_ISR);
-
-    __this->ump3_ops = get_ump3_ops();
-
-    if (__this->ump3_decode_buf) {
-        free(__this->ump3_decode_buf);
-        __this->ump3_decode_buf = NULL;
-    }
-
-    ump3_dec_buf_size = __this->ump3_ops->need_dcbuf_size();
-    __this->ump3_decode_buf = (u8 *)malloc(ump3_dec_buf_size);
-    if (__this->ump3_decode_buf) {
-        memset(__this->ump3_decode_buf, 0, ump3_dec_buf_size);
-    } else {
-        log_error("ump3 decode buf malloc failed!!!\n");
-    }
 
     __this->init_ok = 1;
 }
@@ -254,6 +247,12 @@ void decode_init(void)
  */
 void decode_uninit(void)
 {
+    if (__this->init_ok == 0) {
+        return;
+    }
+
+    a_player_stop(0);
+
     decode_drv->close();
 
 #if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_DAC)
@@ -267,11 +266,6 @@ void decode_uninit(void)
 
     unrequest_irq(DECODE_SOFT_ISR);
 
-    if (__this->ump3_decode_buf) {
-        free(__this->ump3_decode_buf);
-        __this->ump3_decode_buf = NULL;
-    }
-
     __this->init_ok = 0;
 }
 
@@ -279,13 +273,10 @@ void decode_uninit(void)
  * @brief 暂停/启动 音频播放函数
  * @return 返回当前播放状态
  */
-__attribute__((noinline))
 u8 a_player_pause(void)
 {
-    u8 ie_en;
     u8 res;
 
-    ie_en = 0;
     res = __this->play_status;
 
     if (__this->play_status != MAD_PAUSE && __this->play_status != MAD_PLAY) {
@@ -293,16 +284,10 @@ u8 a_player_pause(void)
     }
 
     if (__this->play_status == MAD_PAUSE) {
-        ie_en = 1;
-        bit_set_ie(DECODE_SOFT_ISR);
         __this->play_status = MAD_PLAY;
     } else if (__this->play_status == MAD_PLAY) {
-        ie_en = 0;
-        bit_clr_ie(DECODE_SOFT_ISR);
         __this->play_status = MAD_PAUSE;
     }
-
-    decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
 
     return res;
 }
@@ -311,33 +296,41 @@ u8 a_player_pause(void)
  * @brief 结束音频播放，关闭播放器
  * @param wait: 1: 等待当前音频播放结束 0：不等待
  */
-__attribute__((noinline))
 void a_player_stop(u8 wait)
 {
-    u8 ie_en = 0;
-
     if (MAD_STOP == __this->play_status) {
         return;
     }
 
-    if (wait && __this->play_status == MAD_PLAY) {
-        while (__this->decode_cbuf.data_len != 0) {
-            asm("nop");
-            asm("nop");
-            asm("nop");
-        }
-    }
+    while (wait && (__this->play_status == MAD_PLAY));
 
     __this->play_status = MAD_STOP;
 
-    decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
-    decode_drv->analog_close();
-
 #if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_DAC)
-    dac_pa_mute_enable(1);
+    dac_pa_mute_enable(wait);
 #endif
 
-    bit_clr_ie(DECODE_SOFT_ISR);
+    cbuf_clear(&(__this->decode_cbuf));
+
+    if (__this->decode_fp) {
+        fclose(__this->decode_fp);
+        __this->decode_fp = NULL;
+    }
+
+    if (__this->ump3_decode_buf) {
+        free(__this->ump3_decode_buf);
+        __this->ump3_decode_buf = NULL;
+    }
+
+    if (__this->pcm_obuf) {
+        free(__this->pcm_obuf);
+        __this->pcm_obuf = NULL;
+    }
+
+    if (__this->rs_buf) {
+        free(__this->rs_buf);
+        __this->rs_buf = NULL;
+    }
 }
 
 /*
@@ -345,11 +338,16 @@ void a_player_stop(u8 wait)
  * @param index: 音频文件索引
  * @return DEC_FAIL: 解码失败 DEC_SUCC: 解码成功
  */
-__attribute__((noinline))
 u8 a_player_tonebyindex(enum INDEX_TONE index)
 {
-    u8 ie_en = 1;
-    u16 sample_rate;
+    u16 sample_rate, dac_sr;
+    u32 need_buf_size;
+    RS_PARA_STRUCT rs_para;
+
+    RS_IO_CONTEXT rs_io = {
+        .priv = NULL,
+        .output = resample_output,
+    };
 
     AUDIO_DECODE_PARA modevalue = {
         .mode = 1,
@@ -361,24 +359,29 @@ u8 a_player_tonebyindex(enum INDEX_TONE index)
         .output = ump3_dec_output,
     };
 
-    if (__this->ump3_ops == NULL) {
-        log_error("decode not init ok!!!\n\n");
-        return DEC_FAIL;
+    decode_init();
+
+    a_player_stop(0);
+
+    need_buf_size = __this->ump3_ops->need_dcbuf_size();
+    __this->ump3_decode_buf = (u8 *)malloc(need_buf_size);
+    if (__this->ump3_decode_buf == NULL) {
+        log_error("ump3 decode buf malloc failed!!!\n");
+        goto __player_err;
     }
 
-    if (__this->play_status == MAD_PLAY) {
-        a_player_stop(0);
+    __this->pcm_obuf = (u8 *)malloc(OBUF_SIZE);
+    if (__this->pcm_obuf == NULL) {
+        log_error("pcm obuf malloc failed!!!\n");
+        goto __player_err;
     }
 
-    if (__this->decode_fp) {
-        fclose(__this->decode_fp);
-        __this->decode_fp = NULL;
-    }
+    cbuf_init(&(__this->decode_cbuf), __this->pcm_obuf, OBUF_SIZE);
 
     __this->decode_fp = fopen(tone_table[index], "r");
     if (__this->decode_fp == NULL) {
         log_error("open file %s err!\n", tone_table[index]);
-        return DEC_FAIL;
+        goto __player_err;
     }
     log_info("tone index: %d, path: %s\n", index, tone_table[index]);
 
@@ -387,25 +390,59 @@ u8 a_player_tonebyindex(enum INDEX_TONE index)
     if (__this->ump3_ops->format_check(__this->ump3_decode_buf)) {
         free(__this->ump3_decode_buf);
         log_error("ump3 format check failed!!!\n");
-        return DEC_FAIL;
+        goto __player_err;
     }
 
-    __this->decode_status = DEC_ING;
-    __this->play_status = MAD_PLAY;
-
     sample_rate = (__this->ump3_ops->get_dec_inf(__this->ump3_decode_buf))->sr;
-
-    cbuf_clear(&(__this->decode_cbuf));
-
-    bit_set_ie(DECODE_SOFT_ISR);
+    decode_drv->ioctrl(&sample_rate, DECODE_SET_SR);
+    decode_drv->ioctrl(&dac_sr, DECODE_GET_SR);
+    if (sample_rate != dac_sr) {
+        log_info("sample_rate: %d, dac_sr: %d", sample_rate, dac_sr);
+        need_buf_size = __this->rs_ops->need_buf();
+        __this->rs_buf = (u8 *)malloc(need_buf_size);
+        if (__this->rs_buf == NULL) {
+            log_error("rs buf malloc failed!!!\n");
+            goto __player_err;
+        }
+        rs_para.insample = sample_rate;
+        rs_para.outsample = dac_sr;
+        rs_para.quality = 8;
+        if (__this->rs_ops->open((u32 *)__this->rs_buf, &rs_para, &rs_io)) {
+            log_error("rs open failed!!!\n");
+            goto __player_err;
+        }
+    }
 
 #if (DECODE_OUTPUT_WAY == DECODE_OUTPUT_DAC)
     dac_pa_mute_enable(0);
 #endif
 
-    decode_drv->ioctrl(&sample_rate, DECODE_SET_SR);
-    decode_drv->analog_open();
+    __this->decode_status = DEC_ING;
+    __this->play_status = MAD_PLAY;
+    u8 ie_en = 1;
     decode_drv->ioctrl((void *)&ie_en, DECODE_IE_CTL);
-
     return DEC_SUCC;
+
+__player_err:
+    if (__this->decode_fp) {
+        fclose(__this->decode_fp);
+        __this->decode_fp = NULL;
+    }
+
+    if (__this->ump3_decode_buf) {
+        free(__this->ump3_decode_buf);
+        __this->ump3_decode_buf = NULL;
+    }
+
+    if (__this->pcm_obuf) {
+        free(__this->pcm_obuf);
+        __this->pcm_obuf = NULL;
+    }
+
+    if (__this->rs_buf) {
+        free(__this->rs_buf);
+        __this->rs_buf = NULL;
+    }
+    return DEC_FAIL;
 }
+

@@ -117,11 +117,11 @@ u8 get_pinr_port();
 /**
   * @brief gpio_longpress_pin0_reset_config
   *
-  * @param pin ÈÎÒâGPIO
-  * @param level 0(ÏÂ½µÑØ´¥·¢) 1(ÉÏÉıÑØ´¥·¢)
-  * @param time 0(disable) 1 2 4 8 16µ¥Î»ÎªÃë
-  * @param relase 0(µÈ´ıµçÆ½·­×ªºó¸´Î») 1(Á¢¼´¸´Î»)
-  * @param protect 0(¹Ø±ÕĞ´ ±£»¤) 1(´ò¿ªĞ´±£»¤)
+  * @param pin ä»»æ„GPIO
+  * @param level 0(ä¸‹é™æ²¿è§¦å‘) 1(ä¸Šå‡æ²¿è§¦å‘)
+  * @param time 0(disable) 1 2 4 8 16å•ä½ä¸ºç§’
+  * @param relase 0(ç­‰å¾…ç”µå¹³ç¿»è½¬åå¤ä½) 1(ç«‹å³å¤ä½)
+  * @param protect 0(å…³é—­å†™ ä¿æŠ¤) 1(æ‰“å¼€å†™ä¿æŠ¤)
   */
 void gpio_longpress_pin0_reset_config(u32 pin, u32 level, u32 time, u8 release, u8 protect);
 bool is_mclr_en();
