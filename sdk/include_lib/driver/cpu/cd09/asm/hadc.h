@@ -224,6 +224,7 @@ struct cic_data {
     u8 gain;    //cic滤波器输出增益 64@0db (0~127)
 };
 
+//!!!注意:HADC的满幅值在±2^29左右!!!
 struct hadc_platform_data {
     u32 clock;//工作频率,常设置为500K,最大为1M
     struct cic_data cic[2];//cic0 cic1

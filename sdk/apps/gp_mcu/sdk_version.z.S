@@ -1,4 +1,4 @@
 .section .sys.version, "ax"
 
-.long 280484793 
-.asciz "????-@20241120-$a83c665"
+.long 290592666 
+.asciz "AC82N_V1.2.1-@20250317-$f40a8cb"

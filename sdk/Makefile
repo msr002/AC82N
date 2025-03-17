@@ -22,13 +22,13 @@ AR    := llvm-ar.exe
 MKDIR := mkdir_win -p
 RM    := rm -rf
 
-SYS_LIB_DIR := 
-SYS_INC_DIR := 
+SYS_LIB_DIR := C:/JL/pi32/libc
+SYS_INC_DIR := C:/JL/pi32/include/libc
 EXT_CFLAGS  := # Windows 下不需要 -D__SHELL__
 export PATH:=$(TOOL_DIR);$(PATH)
 
 ## 后处理脚本
-FIXBAT          := tools\utils\fixbat.exe # 用于处理 utf8->gbk 编码问题
+FIXBAT          := tools/utils/fixbat.exe # 用于处理 utf8->gbk 编码问题
 POST_SCRIPT     := cpu/cd09/tools/download.bat
 RUN_POST_SCRIPT := cpu\cd09\tools\download.bat
 else
@@ -69,8 +69,17 @@ BUILD_DIR := objs
 CFLAGS := \
 	-target pi32 \
 	-integrated-as \
-	-integrated-as \
 	-fno-builtin \
+	-mllvm -pi32-memreg-opt \
+	-mllvm -pi32-mem-offset-adj-opt \
+	-mllvm -pi32-const-spill \
+	-mllvm -pi32-enable-jz \
+	-mllvm -pi32-tailcall-opt \
+	-mllvm -inline-threshold=5 \
+	-mllvm -pi32-enable-itblock=1 \
+	-Oz \
+	-flto \
+	-integrated-as \
 	-g \
 	-O0 \
 	-flto \
@@ -82,12 +91,11 @@ CFLAGS := \
 	-nostrictpi32 \
 	-fprefer-gnu-section \
 	-Wframe-larger-than=256 \
-	-Wall \
-	-Wno-unused-variable \
-	-Wno-unused-function \
-	-Werror \
+	-Wuninitialized \
+	-Wno-invalid-noreturn \
+	-Wno-shift-negative-value \
 	-fms-extensions \
-	-w \
+	-fdiscrete-bitfield-abi \
 
 
 # C++额外的编译参数
@@ -96,7 +104,6 @@ CXXFLAGS :=
 
 # 宏定义
 DEFINES := \
-	-DSUPPORT_MS_EXTENSIONS \
 	-DCONFIG_RELEASE_ENABLE \
 	-DCONFIG_CPU_CD09 \
 	-DCONFIG_CBUF_IN_MASKROM \
@@ -133,6 +140,7 @@ INCLUDES := \
 	-Iapps/common/device/usb/device \
 	-Iapps/common/device/usb/host \
 	-IC:/JL/pi32/include/libc \
+	-I$(SYS_INC_DIR) \
 
 
 # 需要编译的 .c 文件
@@ -257,9 +265,30 @@ LFLAGS := \
 	cpu/cd09/liba/system.a \
 	cpu/cd09/liba/cpu.a \
 	cpu/cd09/liba/ump3_dec_lib.a \
+	cpu/cd09/liba/lib_speed_pitch.a \
 	--end-group \
 	-Tcpu/cd09/sdk.ld \
 	-M=cpu/cd09/tools/sdk.map \
+	--plugin-opt=-pi32-memreg-opt \
+	--plugin-opt=-pi32-mem-offset-adj-opt \
+	--plugin-opt=-pi32-const-spill \
+	--plugin-opt=-pi32-enable-jz \
+	--plugin-opt=-pi32-tailcall-opt \
+	--plugin-opt=-inline-threshold=5 \
+	--plugin-opt=-pi32-enable-itblock=1 \
+
+
+LIBPATHS := \
+	-L$(SYS_LIB_DIR) \
+
+
+LIBS := \
+	C:/JL/pi32/lib/libc.a \
+	C:/JL/pi32/lib/libm.a \
+	C:/JL/pi32/lib/libcompiler-rt.a \
+	C:/JL/pi32/lib/libc.a \
+	C:/JL/pi32/lib/libm.a \
+	C:/JL/pi32/lib/libcompiler-rt.a \
 
 
 
@@ -332,37 +361,31 @@ endif
 $(BUILD_DIR)/%.c.o : %.c
 	$(info +CC $<)
 	$(QUITE) $(MKDIR) $(@D)
-	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
-	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
+	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MMD -MF $(@:.o=.d) -c $< -o $@
 
 $(BUILD_DIR)/%.S.o : %.S
 	$(info +AS $<)
 	$(QUITE) $(MKDIR) $(@D)
-	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
-	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
+	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MMD -MF $(@:.o=.d) -c $< -o $@
 
 $(BUILD_DIR)/%.s.o : %.s
 	$(info +AS $<)
 	$(QUITE) $(MKDIR) $(@D)
-	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
-	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
+	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MMD -MF $(@:.o=.d) -c $< -o $@
 
 $(BUILD_DIR)/%.cpp.o : %.cpp
 	$(info +CXX $<)
 	$(QUITE) $(MKDIR) $(@D)
-	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
-	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
+	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MMD -MF $(@:.o=.d) -c $< -o $@
 
 $(BUILD_DIR)/%.cxx.o : %.cxx
 	$(info +CXX $<)
 	$(QUITE) $(MKDIR) $(@D)
-	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
-	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
+	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MMD -MF $(@:.o=.d) -c $< -o $@
 
 $(BUILD_DIR)/%.cc.o : %.cc
 	$(info +CXX $<)
 	$(QUITE) $(MKDIR) $(@D)
-	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
-	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
+	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MMD -MF $(@:.o=.d) -c $< -o $@
 
 -include $(DEP_FILES)

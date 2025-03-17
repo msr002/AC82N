@@ -80,6 +80,7 @@ enum {
     MAD_STOP = 0,
     MAD_PLAY = 1,
     MAD_PAUSE = 2,
+    MAD_END = 3,
 };
 
 enum {
