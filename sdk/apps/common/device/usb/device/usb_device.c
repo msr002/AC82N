@@ -96,6 +96,11 @@ int usb_device_mode(const usb_dev usb_id, const u32 class)
 #if TCFG_USB_SLAVE_CDC_ENABLE
         cdc_release(usb_id);
 #endif
+
+#if TCFG_USB_CUSTOM_HID_ENABLE
+        custom_hid_release(usb_id);
+#endif
+
 #if TCFG_USB_SLAVE_HID_ENABLE
         hid_release(usb_id);
 #endif

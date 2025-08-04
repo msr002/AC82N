@@ -49,6 +49,8 @@ bool InitFont_Unicode(struct font_info *info)
 
     if (memcmp(header.magic, "unic", 4)) {
         log_error("unicode magic not paired!");
+        fclose(info->pixel.file.fd);
+        info->pixel.file.fd = NULL;
         return FALSE;
     }
     info->pixel.size = header.fontsize;
@@ -106,7 +108,13 @@ int Font_GetCharBits(struct font_info *info, u16 unicode)
             log_error("info.width = %d, info->ascpixel.size = %d, nbytes = %d\n", codeinfo.width, info->pixel.size, nbytes);
             free(info->pixel.pixelbuf);
             info->pixel.pixelbuf = (u8 *)malloc(nbytes);
-            info->pixel.nbytes = nbytes;
+            if (info->pixel.pixelbuf) {
+                info->pixel.nbytes = nbytes;
+            } else {
+                log_error("pixelbuf malloc failed!");
+                info->pixel.nbytes = 0;
+                return 0;
+            }
         }
         sdfile_seek(info->pixel.file.fd, codeinfo.baseaddr, SEEK_SET);
         sdfile_read(info->pixel.file.fd, info->pixel.pixelbuf, nbytes);

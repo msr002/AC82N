@@ -168,7 +168,7 @@ static int decode_isr_callback(void *priv, void *buf, u32 len)
         __this->play_status = MAD_END;
         sys_msg_event_notify(MSG_EVENT_DECODE_END, 0);
     }
-    return 0;
+    return len;
 }
 
 /*
