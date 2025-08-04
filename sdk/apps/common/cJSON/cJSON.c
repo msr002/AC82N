@@ -582,7 +582,6 @@ char *cJSON_PrintBuffered(cJSON *item, int prebuffer, int fmt)
     p.length = prebuffer;
     p.offset = 0;
     return print_value(item, 0, fmt, &p);
-    return p.buffer;
 }
 
 
@@ -1119,7 +1118,7 @@ static char *print_object(cJSON *item, int depth, int fmt, printbuffer *p)
 }
 
 /* Get Array size/item / object item. */
-int    cJSON_GetArraySize(cJSON *array)
+int cJSON_GetArraySize(cJSON *array)
 {
     cJSON *c = array->child;
     int i = 0;
@@ -1166,12 +1165,12 @@ static cJSON *create_reference(cJSON *item)
 }
 
 /* Add item to array/object. */
-void   cJSON_AddItemToArray(cJSON *array, cJSON *item)
+void cJSON_AddItemToArray(cJSON *array, cJSON *item)
 {
-    cJSON *c = array->child;
-    if (!item) {
+    if ((!array) || (!item)) {
         return;
     }
+    cJSON *c = array->child;
     if (!c) {
         array->child = item;
     } else {
@@ -1181,7 +1180,7 @@ void   cJSON_AddItemToArray(cJSON *array, cJSON *item)
         suffix_object(c, item);
     }
 }
-void   cJSON_AddItemToObject(cJSON *object, const char *string, cJSON *item)
+void cJSON_AddItemToObject(cJSON *object, const char *string, cJSON *item)
 {
     if (!item) {
         return;
@@ -1192,7 +1191,7 @@ void   cJSON_AddItemToObject(cJSON *object, const char *string, cJSON *item)
     item->string = cJSON_strdup(string);
     cJSON_AddItemToArray(object, item);
 }
-void   cJSON_AddItemToObjectCS(cJSON *object, const char *string, cJSON *item)
+void cJSON_AddItemToObjectCS(cJSON *object, const char *string, cJSON *item)
 {
     if (!item) {
         return;
@@ -1204,11 +1203,11 @@ void   cJSON_AddItemToObjectCS(cJSON *object, const char *string, cJSON *item)
     item->type |= cJSON_StringIsConst;
     cJSON_AddItemToArray(object, item);
 }
-void	cJSON_AddItemReferenceToArray(cJSON *array, cJSON *item)
+void cJSON_AddItemReferenceToArray(cJSON *array, cJSON *item)
 {
     cJSON_AddItemToArray(array, create_reference(item));
 }
-void	cJSON_AddItemReferenceToObject(cJSON *object, const char *string, cJSON *item)
+void cJSON_AddItemReferenceToObject(cJSON *object, const char *string, cJSON *item)
 {
     cJSON_AddItemToObject(object, string, create_reference(item));
 }
@@ -1234,7 +1233,7 @@ cJSON *cJSON_DetachItemFromArray(cJSON *array, int which)
     c->prev = c->next = 0;
     return c;
 }
-void   cJSON_DeleteItemFromArray(cJSON *array, int which)
+void cJSON_DeleteItemFromArray(cJSON *array, int which)
 {
     cJSON_Delete(cJSON_DetachItemFromArray(array, which));
 }
@@ -1250,13 +1249,13 @@ cJSON *cJSON_DetachItemFromObject(cJSON *object, const char *string)
     }
     return 0;
 }
-void   cJSON_DeleteItemFromObject(cJSON *object, const char *string)
+void cJSON_DeleteItemFromObject(cJSON *object, const char *string)
 {
     cJSON_Delete(cJSON_DetachItemFromObject(object, string));
 }
 
 /* Replace array/object items with new ones. */
-void   cJSON_InsertItemInArray(cJSON *array, int which, cJSON *newitem)
+void cJSON_InsertItemInArray(cJSON *array, int which, cJSON *newitem)
 {
     cJSON *c = array->child;
     while (c && which > 0) {
@@ -1275,7 +1274,7 @@ void   cJSON_InsertItemInArray(cJSON *array, int which, cJSON *newitem)
         newitem->prev->next = newitem;
     }
 }
-void   cJSON_ReplaceItemInArray(cJSON *array, int which, cJSON *newitem)
+void cJSON_ReplaceItemInArray(cJSON *array, int which, cJSON *newitem)
 {
     cJSON *c = array->child;
     while (c && which > 0) {
@@ -1297,7 +1296,7 @@ void   cJSON_ReplaceItemInArray(cJSON *array, int which, cJSON *newitem)
     c->next = c->prev = 0;
     cJSON_Delete(c);
 }
-void   cJSON_ReplaceItemInObject(cJSON *object, const char *string, cJSON *newitem)
+void cJSON_ReplaceItemInObject(cJSON *object, const char *string, cJSON *newitem)
 {
     int i = 0;
     cJSON *c = object->child;
@@ -1506,9 +1505,11 @@ void cJSON_Minify(char *json)
             json++;
         } else if (*json == '\n') {
             json++;
-        } else if (*json == '/' && json[1] == '/')  while (*json && *json != '\n') {
+        } else if (*json == '/' && json[1] == '/') {
+            while (*json && *json != '\n') {
                 json++;    /* double-slash comments, to end of line. */
-            } else if (*json == '/' && json[1] == '*') {
+            }
+        } else if (*json == '/' && json[1] == '*') {
             while (*json && !(*json == '*' && json[1] == '/')) {
                 json++;    /* multiline comments. */
             }
@@ -1518,8 +1519,10 @@ void cJSON_Minify(char *json)
             while (*json && *json != '\"') {
                 if (*json == '\\') {
                     *into++ = *json++;
-                }*into++ = *json++;
-            }*into++ = *json++;
+                }
+                *into++ = *json++;
+            }
+            *into++ = *json++;
         } else {
             *into++ = *json++;    /* All other characters. */
         }

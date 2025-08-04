@@ -31,7 +31,6 @@ int append_node(ui_img_t **head_ref, uint16_t num, pImageInfo_t pic)
     new_node->act_flag = 0;
     new_node->state = 0;
     new_node->jlp.rgb_result = 0;
-    new_node->jlp.rgb_result = 0;
     new_node->rect = pic->rect;
     new_node->next = NULL;
 

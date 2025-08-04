@@ -11,6 +11,8 @@ int open_resfile(const char *name)
     printf("open_resfile: %s\n", name);
     if (res_file) {
         printf("resfile already opened!\n");
+        fclose(res_file);
+        res_file = NULL;
     }
 
 
@@ -35,5 +37,6 @@ int open_resfile(const char *name)
 
     return 0;
 }
+
 
 

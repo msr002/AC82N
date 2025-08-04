@@ -159,7 +159,6 @@ void hid_release(const usb_dev usb_id)
         hid_ep_in_dma = NULL;
     }
 #endif
-    return ;
 }
 
 static void hid_reset(struct usb_device_t *usb_device, u32 itf)

@@ -119,8 +119,13 @@ int ui_show_image_by_id(u32 id, u16 x, u16 y)
         return -EINVAL;
     }
     u8 *data = (u8 *)zalloc(img.len);
+    if (data == NULL) {
+        return -ENOMEM;
+    }
+
     if (read_image_data(&img, data, img.len, 0) != img.len) {
         printf("read image data faild!\n");
+        free(data);
         return -EINVAL;
     }
     u32 alpha_offset = ((u32 *)data)[0]; //获取alpha数据偏移
@@ -135,11 +140,20 @@ int ui_show_image_by_id(u32 id, u16 x, u16 y)
         u16 rle_alpha_size = img.len - alpha_offset - sizeof(u32) * img.height;
         u16 alpha_size = img.width * img.height;
         u8 *alpha_buf = (u8 *)malloc(alpha_size);
+        if (alpha_buf == NULL) {
+            free(data);
+            return -ENOMEM;
+        }
         Rle_Decode((u8 *)rle_alpha_addr, rle_alpha_size, alpha_buf, alpha_size, 0, alpha_size, 1);
         rle_rgb_addr = (u32)data + sizeof(u32) + sizeof(u32) * img.height;
         rle_rgb_size = alpha_offset - sizeof(u32) - sizeof(u32) * img.height;
         rgb_size = img.width * img.height * sizeof(u16);
         rgb_buf = (u16 *)malloc(rgb_size);
+        if (rgb_buf == NULL) {
+            free(data);
+            free(alpha_buf);
+            return -ENOMEM;
+        }
         Rle_Decode((u8 *)rle_rgb_addr, rle_rgb_size, (u8 *)rgb_buf, rgb_size, 0, rgb_size, 2);
         for (int h = 0; h < img.height; h++) {
             for (int w = 0; w < img.width; w++) {
@@ -165,6 +179,10 @@ int ui_show_image_by_id(u32 id, u16 x, u16 y)
         rle_rgb_size = img.len - sizeof(u32) - sizeof(u32) * img.height;
         rgb_size = img.width * img.height * sizeof(u16);
         rgb_buf = (u16 *)zalloc(rgb_size);
+        if (rgb_buf == NULL) {
+            free(data);
+            return -ENOMEM;
+        }
         Rle_Decode((u8 *)rle_rgb_addr, rle_rgb_size, (u8 *)rgb_buf, rgb_size, 0, rgb_size, 2);
         if (x + img.width > lcd_width) {
             x = lcd_width - img.width;

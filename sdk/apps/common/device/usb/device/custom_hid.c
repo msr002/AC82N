@@ -309,6 +309,14 @@ void custom_hid_release()
     }
 #if USB_MALLOC_ENABLE
     free(custom_hid_info);
+    if (custom_hid_ep_in_dma) {
+        free(custom_hid_ep_in_dma);
+        custom_hid_ep_in_dma = NULL;
+    }
+    if (custom_hid_ep_out_dma) {
+        free(custom_hid_ep_out_dma);
+        custom_hid_ep_out_dma = NULL;
+    }
 #else
     memset(custom_hid_info, 0, sizeof(struct custom_hid_hdl));
 #endif

@@ -5,8 +5,8 @@
 #include "atomic.h"
 #include "ioctl_cmds.h"
 
-#define __SFC_NANE          "sfc"
-#define __MSFC_NANE         "msfc"
+#define __SFC_NAME          "sfc"
+#define __MSFC_NAME         "msfc"
 #define __EXT_FLASH_BULK    "ext_flsh_bulk"
 #define __EXT_FLASH_BYTE    "ext_flsh_byte"
 #define __OTG               "otg"
