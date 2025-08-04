@@ -52,6 +52,8 @@ static const struct rcsp_hid_operation_t rcsp_hid_update_operation = {
 
 void rcsp_hid_get_operation_table(struct rcsp_hid_operation_t **interface_pt)
 {
-    *interface_pt = (void *)&rcsp_hid_update_operation;
+    if (*interface_pt) {
+        *interface_pt = (void *)&rcsp_hid_update_operation;
+    }
 }
 

@@ -1336,7 +1336,6 @@ static int _usb_stor_read(struct device *device, void *pBuf, u32 num_lba, u32 lb
 #if UDISK_READ_AHEAD_ENABLE
 
     if (disk->udisk_read_ahead_en) {
-        ;
         return _usb_stor_read_ahead(device, pBuf, num_lba, lba);
     }
 #endif
@@ -2143,7 +2142,7 @@ static int usb_stor_close(struct device *device)
 static bool usb_stor_online(const struct dev_node *node)
 {
     struct device *device = &udisk_device;
-    struct mass_storage *disk = udisk_inf.dev.disk;;
+    struct mass_storage *disk = udisk_inf.dev.disk;
     if (disk) {
         return true;//disk->media_sta_cur ? true : false;
     }

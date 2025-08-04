@@ -145,7 +145,7 @@ void lcd_st7735_set_direction(enum LCD_DIRECTION dir)
     switch (dir) {
     case ROTATE_0_CLOCKWISE:
         lcd_set_screen_width(LCD_WIDTH);
-        lcd_get_screen_height(LCD_HIGHT);
+        lcd_set_screen_height(LCD_HIGHT);
         TFT_Write_Cmd(0x36);
         TFT_Write_Data(0x08);
         lcd_xs_pos_offset = 24;
@@ -155,7 +155,7 @@ void lcd_st7735_set_direction(enum LCD_DIRECTION dir)
         break;
     case ROTATE_180_CLOCKWISE:
         lcd_set_screen_width(LCD_WIDTH);
-        lcd_get_screen_height(LCD_HIGHT);
+        lcd_set_screen_height(LCD_HIGHT);
         TFT_Write_Cmd(0x36);
         TFT_Write_Data(0xc8);
         lcd_xs_pos_offset = 24;
@@ -165,7 +165,7 @@ void lcd_st7735_set_direction(enum LCD_DIRECTION dir)
         break;
     case ROTATE_90_CLOCKWISE:
         lcd_set_screen_width(LCD_HIGHT);
-        lcd_get_screen_height(LCD_WIDTH);
+        lcd_set_screen_height(LCD_WIDTH);
         TFT_Write_Cmd(0x36);
         TFT_Write_Data(0x78);
         lcd_xs_pos_offset = 0;
@@ -175,7 +175,7 @@ void lcd_st7735_set_direction(enum LCD_DIRECTION dir)
         break;
     case ROTATE_270_CLOCKWISE:
         lcd_set_screen_width(LCD_HIGHT);
-        lcd_get_screen_height(LCD_WIDTH);
+        lcd_set_screen_height(LCD_WIDTH);
         TFT_Write_Cmd(0x36);
         TFT_Write_Data(0xa8);
         lcd_xs_pos_offset = 0;

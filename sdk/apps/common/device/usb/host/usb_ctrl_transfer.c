@@ -146,7 +146,7 @@ static int usb_ctlXfer(struct usb_host_device *host_dev, struct ctlXfer *urb)
             if (reg & CSR0H_RxPktRdy) {
                 data_len = usb_read_count0(usb_id);
                 data_len = min(data_len, urb->setup.wLength);
-                usb_read_ep0(usb_id, urb->buffer, data_len);;
+                usb_read_ep0(usb_id, urb->buffer, data_len);
                 urb->buffer += data_len;
                 urb->setup.wLength -= data_len;
                 if (data_len < max_packet_size) {

@@ -86,6 +86,8 @@ static const u8 sMassDescriptor[] = {  //<Interface & Endpoint Descriptor
 #define     CPU_NAME    'B','R','2','9'
 #elif defined(CONFIG_CPU_CD09)
 #define     CPU_NAME    'C','D','0','9'
+#elif defined(CONFIG_CPU_MC03)
+#define     CPU_NAME    'M','C','0','3'
 #else
 #define     CPU_NAME    'U','K','N','W'
 /* #error "not define cpu name" */
@@ -763,7 +765,7 @@ static void write_10(const struct usb_device_t *usb_device)
         err = msd_usb2mcu_64byte_fast(usb_device, msd_handle->msd_buf, num * 0x200);
         if (err == 0) {
             stall_error(usb_device, 1, MEDIUM_ERROR);
-            log_error("read usb, dev = %s", err, msd_handle->info.dev_name[cur_lun]);
+            log_error("read usb, dev = %s", msd_handle->info.dev_name[cur_lun]);
             break;
         }
         dev_fd = check_disk_status(cur_lun);
@@ -824,7 +826,7 @@ static void read_10(const struct usb_device_t *usb_device)
                 break;
             }
         } else {
-            log_error("read disk offline, dev = %s", err, msd_handle->info.dev_name[cur_lun]);
+            log_error("read disk offline, dev = %s", msd_handle->info.dev_name[cur_lun]);
             stall_error(usb_device, 0, MEDIUM_ERROR);
             break;
         }
@@ -1079,6 +1081,8 @@ u32 msd_register(const usb_dev usb_id)
         msd_handle->msd_buf = (u8 *)malloc(MSD_BUFFER_SIZE);
 #endif
         if (msd_handle->msd_buf == NULL) {
+            free(msd_handle);
+            msd_handle = NULL;
             log_error("msd_register err");
             return -1;
         }

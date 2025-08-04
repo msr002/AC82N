@@ -109,10 +109,12 @@ SECTIONS
         KEEP(*(.sys.version))
         __VERSION_END = .;
 
+		. = ALIGN(4);
         hsb_critical_handler_begin = .;
         KEEP(*(.hsb_critical_txt))
         hsb_critical_handler_end = .;
 
+		. = ALIGN(4);
         lsb_critical_handler_begin = .;
         KEEP(*(.lsb_critical_txt))
         lsb_critical_handler_end = .;

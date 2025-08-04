@@ -65,6 +65,7 @@ u8 ad_get_key_value(void)
     u8 i;
     u16 ad_data = AD_MAX_VALUE;
     ad_data = adc_get_value(__this->ad_channel);
+
     for (i = 0; i < ADKEY_MAX_NUM; i++) {
         if ((ad_data <= __this->ad_value[i]) && (__this->ad_value[i] < AD_MAX_VALUE)) {
             return __this->key_value[i];
@@ -86,6 +87,7 @@ int adkey_init(void)
 }
 
 #endif  /* #if TCFG_ADKEY_ENABLE */
+
 
 
 

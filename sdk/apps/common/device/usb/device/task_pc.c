@@ -38,7 +38,7 @@ void msd_register_disk_api(void)
 #endif
 
 #if TCFG_MSFC_DEV_ENABLE
-    msd_register_disk(__MSFC_NANE, NULL);
+    msd_register_disk(__MSFC_NAME, NULL);
 #endif
 }
 #endif
