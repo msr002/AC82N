@@ -61,7 +61,6 @@
 <Add directory="apps/common/device/usb" />
 <Add directory="apps/common/device/usb/device" />
 <Add directory="apps/common/device/usb/host" />
-<Add directory="C:/JL/pi32/include/libc" />
 </Compiler>
 <Linker>
 <Add option="--plugin-opt=-inline-threshold=5" />
@@ -80,9 +79,6 @@
 <Add option="--end-group" />
 <Add option="-Tcpu/cd09/sdk.ld" />
 <Add option="-M=cpu/cd09/tools/sdk.map" />
-<Add library="C:/JL/pi32/lib/libc.a" />
-<Add library="C:/JL/pi32/lib/libm.a" />
-<Add library="C:/JL/pi32/lib/libcompiler-rt.a" />
 </Linker>
 <ExtraCommands>
 <Add before="$compiler $options $includes -D__LD__ -E -P cpu\cd09\sdk_ld.c -o cpu\cd09\sdk.ld" />

@@ -56,8 +56,9 @@ REGISTER_DEVICES(device_table) = {
     {.name = __EXT_FLASH_BYTE, .ops = &norfs_dev_ops, .priv_data = (void *) &norfs_dev_data},
 #endif
 #if TCFG_MSFC_DEV_ENABLE
-    {.name = __MSFC_NANE, .ops = &msfc_dev_ops, .priv_data = (void *) &msfc_dev_data},
+    {.name = __MSFC_NAME, .ops = &msfc_dev_ops, .priv_data = (void *) &msfc_dev_data},
 #endif
 };
+
 
 

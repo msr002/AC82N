@@ -143,7 +143,6 @@ INCLUDES := \
 	-Iapps/common/device/usb \
 	-Iapps/common/device/usb/device \
 	-Iapps/common/device/usb/host \
-	-IC:/JL/pi32/include/libc \
 	-I$(SYS_INC_DIR) \
 
 
@@ -294,9 +293,6 @@ LIBPATHS := \
 
 
 LIBS := \
-	C:/JL/pi32/lib/libc.a \
-	C:/JL/pi32/lib/libm.a \
-	C:/JL/pi32/lib/libcompiler-rt.a \
 	C:/JL/pi32/lib/libc.a \
 	C:/JL/pi32/lib/libm.a \
 	C:/JL/pi32/lib/libcompiler-rt.a \

@@ -60,7 +60,7 @@ enum at_char_res at_char_ble_slave_broadcast_config(void)
 enum at_char_res at_char_slave_lowpower_mode_config(u8 en)
 {
     char *param_table[] = {"0", "1"};
-
+    en = !!en;
     if (_at_char_send_and_recv(AT_CMD, LOWPOWER, EQUAL_SIGN, &param_table[en], 1) == NULL) {
         return AT_CHAR_ERR;
     }
@@ -77,11 +77,14 @@ s8 at_char_get_slave_lowpower_mode(void)
     char mode;
     rx = _at_char_send_and_recv(AT_CMD, LOWPOWER, QUESTION_SIGN, NULL, 0);
     if (rx) {
-        mode = *(strstr(rx, "LOWPOWER:") + strlen("LOWPOWER:"));
-        if (mode == '0') {
-            return 0;
-        } else if (mode == '1') {
-            return 1;
+        char *mode_str = strstr(rx, "LOWPOWER:");
+        if (mode_str != NULL) {
+            mode = *(mode_str + strlen("LOWPOWER:"));
+            if (mode == '0') {
+                return 0;
+            } else if (mode == '1') {
+                return 1;
+            }
         }
     }
     return -1;
