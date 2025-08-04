@@ -88,10 +88,8 @@ u8 io_get_key_value(void)
     u8 press_value = 0;
     u8 read_value = 0;
     u8 read_io;
-    u8 write_io;
     u8 connect_way;
     u8 ret_value = NO_KEY;
-    u8 bit_mark = 0;
 
     //先扫描单IO接按键方式
     for (i = 0; i < __this->num; i++) {

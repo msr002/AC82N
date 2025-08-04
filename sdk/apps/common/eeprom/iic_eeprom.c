@@ -103,7 +103,7 @@ __exit:
                     goto __exit;
                 }
             }
-            iic_tx_byte(iic, addr + offset);
+            ret = iic_tx_byte(iic, addr + offset);
             if (!ret) {
                 if (--retry) {
                     continue;
@@ -198,7 +198,7 @@ void eeprom_read(int iic, u8 *buf, u32 addr, u32 len)
                 break;
             }
         }
-        iic_tx_byte(iic, addr);
+        ret = iic_tx_byte(iic, addr);
         if (!ret) {
             if (--retry) {
                 continue;

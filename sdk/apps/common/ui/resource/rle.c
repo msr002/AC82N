@@ -4,6 +4,7 @@
 int Rle_Decode(u8 *inbuf, int inSize, u8 *outbuf, int onuBufSize, int offset, int len, int pixel_size)
 {
     u8 *src = inbuf;
+    u8 sign;
     int i;
     int decSize = 0;
     int count = 0;
@@ -11,8 +12,8 @@ int Rle_Decode(u8 *inbuf, int inSize, u8 *outbuf, int onuBufSize, int offset, in
     int copylen = 0;
 
     while (src < (inbuf + inSize)) {
-        u8 sign = *src++;
-        int count = sign & 0x7F;
+        sign = *src++;
+        count = sign & 0x7F;
         if ((decSize + count * pixel_size) > onuBufSize) {
             return -1;
         }

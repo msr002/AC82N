@@ -23,11 +23,15 @@ static struct font_info *font_unicode_open(struct font_info *info)
     if (info->pixel.nbytes) {
         info->pixel.pixelbuf = malloc(info->pixel.nbytes);
         if (!info->pixel.pixelbuf) {
-            ret = 0;
+            ret = FALSE;
         }
     }
 
-    return info;
+    if (ret == TRUE) {
+        return info;
+    }
+    font_unicode_uninit(info);
+    return NULL;
 }
 
 void font_unicode_uninit(struct font_info *info)
@@ -186,13 +190,22 @@ struct font_info *font_unicode_init()
 {
     struct font_info *info = NULL;
     info = font_unicode_open(NULL);
+    if (!info) {
+        return NULL;
+    }
     info->text_width = __this->lcd_width; //显示区域宽度
     info->text_height = 60; //显示区域高度
     return info;
 }
 int font_unicode_display(struct font_info *info, u8 *pixbuf, u16 strlen)
 {
+    if ((info == NULL) || (pixbuf == NULL)) {
+        return -1;
+    }
     u8 *unicbuf = (u8 *)malloc(strlen * 2);
+    if (unicbuf == NULL) {
+        return -1;
+    }
     /* 原始编码为unicode则不用转，这里用的utf-8 */
     u16 utf16_len = __utf8_to_utf16(info, (u8 *)pixbuf, strlen, (u16 *)unicbuf);
     TextOutW_Unicode(info, (u8 *)unicbuf, utf16_len);
