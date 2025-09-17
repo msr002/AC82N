@@ -143,6 +143,7 @@ static void hadc_avddr_trim(enum avddr_vol_sel avddr_vol)
  * @avddr_vol avddr电压档位选择
  * @note    在avddcp电源初始化之后调用
  */
+#define AVDDR_RISE_TIME_US  500 //AVDDR上升时间,外挂电容大于105时需调节
 void hadc_avddr_config(u8 en, enum avddr_vol_sel avddr_vol)
 {
     int ret;
@@ -154,18 +155,15 @@ void hadc_avddr_config(u8 en, enum avddr_vol_sel avddr_vol)
         SFR(JL_ADDA->AVDD_CON0, 23,  2,  1);//AVDDR_IBIAS_S1-0
         if (ret == 1) {
             SFR(JL_ADDA->AVDD_CON0, 25,  4,  avddr_ref);//AVDDR_REF_S3-0
-        } else {
-            SFR(JL_ADDA->AVDD_CON0, 25,  4,  0);//AVDDR_REF_S3-0
-        }
-        JL_ADDA->AVDD_CON0 |= BIT(12) | BIT(13);//AVDDR_EN //AVDDR_VLMTEN
-        delay_us(500);
-        SFR(JL_ADDA->AVDD_CON0, 14,  1,  1);//AVDDR_IFULLE
-        delay_us(100);
-        if (ret == 1) {
             SFR(JL_ADDA->AVDD_CON0, 29,  3,  avddr_vol);//AVDDR_VOL_S2-0
         } else {
+            SFR(JL_ADDA->AVDD_CON0, 25,  4,  0);//AVDDR_REF_S3-0
             SFR(JL_ADDA->AVDD_CON0, 29,  3,  AVDDR_VOL_SEL_3P0);//AVDDR_VOL_S2-0
         }
+        JL_ADDA->AVDD_CON0 |= BIT(12) | BIT(13);//AVDDR_EN //AVDDR_VLMTEN
+        delay_us(AVDDR_RISE_TIME_US);
+        SFR(JL_ADDA->AVDD_CON0, 14,  1,  1);//AVDDR_IFULLE
+        delay_us(100);
         if (ret != 1) {
             hadc_avddr_trim(avddr_vol);
         }
