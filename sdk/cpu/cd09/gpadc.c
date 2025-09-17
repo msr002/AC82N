@@ -590,6 +590,7 @@ void adc_dma_exit_single_ch_sample(enum AD_CH ch)
     adc_dma_config();
 
     __this->dma_conti_mode = 0;
+    __this->cur_ch = ADC_MAX_CH;
 }
 
 /*
@@ -633,6 +634,7 @@ s16 adc_get_value_by_blocking(u32 ch, u8 times)
         adc_v -= (AD_MAX_VALUE / 2);
         adc_v <<= 1;
     }
+    __this->cur_ch = ADC_MAX_CH;
     return adc_v;
 }
 
@@ -797,6 +799,7 @@ static void clock_critical_exit(void)
             SFR(JL_ADC->DMA_CON1, 0, 16, dma_ch_en); //kst
         }
         __this->blocking = 0;
+        __this->cur_ch = ADC_MAX_CH;
     }
 }
 LSB_CRITICAL_HANDLE_REG(saradc, clock_critical_enter, clock_critical_exit)
