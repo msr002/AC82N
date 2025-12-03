@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FontToolOptions>
+	<Attrib>
+		<Path Value="F:\ding_downloads\ui相关\字库资料\unicode字库工具\Fonts\Sun-ExtA.ttf"/>
+		<FontSize Value="24"/>
+		<CodePage Value="17"/>
+		<Debug Value="true"/>
+	</Attrib>
+	<CharSets>
+		<CharSet codepage="ascii" width="variable" font="Fonts\arial unicode ms.ttf">charset\ascii.xml</CharSet>
+		<CharSet codepage="gb2312" width="fixed">charset\gb2312.xml</CharSet>
+	</CharSets>
+</FontToolOptions>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FontToolOptions>
+	<Attrib>
+		<Path Value="F:\ding_downloads\ui相关\unicode字库工具\Fonts\arial unicode ms.ttf"/>
+		<FontSize Value="24"/>
+		<CodePage Value="17"/>
+		<Debug Value="true"/>
+	</Attrib>
+	<CharSets>
+		<CharSet codepage="ascii" width="variable" font="Fonts\arial unicode ms.ttf">charset\ascii.xml</CharSet>
+		<CharSet codepage="cp874" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp874.xml</CharSet>
+		<CharSet codepage="cp1250" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1250.xml</CharSet>
+		<CharSet codepage="cp1250_extra" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1250_extra.xml</CharSet>		
+		<CharSet codepage="cp1251" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1251.xml</CharSet>
+		<CharSet codepage="cp1252" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1252.xml</CharSet>
+		<CharSet codepage="cp1253" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1253.xml</CharSet>
+		<CharSet codepage="cp1254" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1254.xml</CharSet>
+		<CharSet codepage="cp1255" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1255.xml</CharSet>
+		<CharSet codepage="cp1256" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1256.xml</CharSet>
+		<CharSet codepage="cp1257" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1257.xml</CharSet>
+		<CharSet codepage="cp1258" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1258.xml</CharSet>
+		<CharSet codepage="cp1258_extra" width="variable" font="Fonts\arial unicode ms.ttf">charset\cp1258_extra.xml</CharSet>
+		<CharSet codepage="unicode" width="variable" font="Fonts\arial unicode ms.ttf">charset\expand.xml</CharSet>
+		<CharSet codepage="big5" width="fixed">charset\big5.xml</CharSet>
+		<CharSet codepage="gb2312" width="fixed">charset\gb2312.xml</CharSet>
+		<CharSet codepage="gbk" width="fixed">charset\gbk.xml</CharSet>
+		<CharSet codepage="ksc" width="fixed">charset\ksc.xml</CharSet>
+		<CharSet codepage="sjis" width="fixed">charset\sjis.xml</CharSet>
+	</CharSets>
+</FontToolOptions>
