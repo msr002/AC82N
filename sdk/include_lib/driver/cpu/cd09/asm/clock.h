@@ -80,6 +80,8 @@ void clk_out2_close(u8 gpio);
 
 void clock_dump(void);
 
+u8 xosc32k_hcs_trim();//trim value: return 0x55:幅值错误 return hcs_trim_level:幅值正确
+
 #define MHz_UNIT    (1000000L)
 #define KHz_UNIT    (1000L)
 #define MHz	        (1000000L)

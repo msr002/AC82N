@@ -139,6 +139,8 @@ enum lcd_bias {
 /************************P3_LCDC_CON1*****************************/
 //CHGDUTY
 #define LCD_SET_CHGDUTY(duty)       P33_CON_SET(P3_LCDC_CON1, 4, 4, duty)
+//CHG_CURR
+#define LCD_CHG_CURR(sel)           P33_CON_SET(P3_LCDC_CON1, 2, 2, sel)
 //CHGMODE
 enum lcd_chgmode {
     LCD_CHGMODE_WAKENESS,   //一直使用弱充电模式
