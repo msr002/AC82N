@@ -1,0 +1,1 @@
+本开源Uboot不支持压缩，需要将sdk download.bat批处理中的-uboot_compress删去才能正常使用！！！

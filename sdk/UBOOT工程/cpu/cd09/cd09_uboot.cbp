@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="cd09_uboot" />
+		<Option compiler="pi32_lto_compiler" />
+		<Build>
+			<Target title="Release">
+				<Option output="../../cpu/cd09/output/uboot.elf" prefix_auto="0" extension_auto="0" />
+				<Option object_output="obj/Release/" />
+				<Option type="1" />
+				<Option compiler="pi32_lto_compiler" />
+				<Compiler>
+					<Add option="-flto" />
+					<Add option="-Wall" />
+					<Add option="-g" />
+					<Add option="-Werror=implicit-function-declaration" />
+					<Add option="-Werror=macro-redefined" />
+					<Add option="-Werror=return-type" />
+					<Add option="-Werror=int-conversion" />
+					<Add option="-integrated-as" />
+					<Add option="-fallow-pointer-null" />
+					<Add option="-fno-common" />
+					<Add option="-Oz" />
+					<Add option="-Wno-unused-variable" />
+					<Add option="-Wno-format" />
+					<Add option="-Wno-main-return-type" />
+					<Add option="-Wno-unused-value" />
+					<Add option="-Wno-unused-function" />
+					<Add option="-Wno-unused-comparison" />
+					<Add option="-Wno-parentheses" />
+					<Add option="-Wno-tautological-compare" />
+					<Add option="-Wno-incompatible-library-redeclaration" />
+					<Add option="-Wno-invalid-noreturn" />
+					<Add option="-Wno-visibility" />
+					<Add option="-Wno-integer-overflow" />
+					<Add option="-D__CPU_cd09" />
+					<Add option="-DENTRY_ADDR=0x3f01000" />
+					<Add option="-DUBOOT_RAM_SIZE=24K" />
+					<Add option="-D__USE_MASK_API__" />
+					<Add option="-D__MASK_LZ4" />
+					<Add option="-D__USE_MASK_INI_DEC" />
+					<Add option="-D__USE_PRINTF_V2" />
+					<Add option="-D__DEBUG" />
+					<Add option="-D__SUPPORT_OTA" />
+					<Add option="-D__FLASH_SUPPORT_CONTINUE_READ_MODE" />
+					<Add option="-D__FLASH_SUPPORT_4BIT_MODE" />
+					<Add directory="../../app" />
+					<Add directory="../../app/inc" />
+					<Add directory="../../cpu" />
+					<Add directory="../../cpu/cd09" />
+					<Add directory="../../include_lib" />
+					<Add directory="../../include_lib/driver/common" />
+					<Add directory="../../include_lib/driver/device" />
+					<Add directory="../../include_lib/driver/device/dev_mg" />
+					<Add directory="../../include_lib/driver/device/norflash" />
+					<Add directory="../../include_lib/driver/jlfs" />
+					<Add directory="../../include_lib/driver/jlup" />
+					<Add directory="../../include_lib/driver/cpu/cd09" />
+					<Add directory="../../include_lib/driver/cpu/cd09/power" />
+					<Add directory="../../include_lib/system" />
+					<Add directory="../../include_lib/system/common" />
+					<Add directory="../../include_lib/driver" />
+					<Add directory="../../include_lib/driver/device/usb" />
+					<Add directory="../../include_lib/driver/device/eeprom" />
+				</Compiler>
+				<Linker>
+					<Add option="-flto" />
+					<Add option="--plugin-opt=-inline-threshold=5" />
+					<Add option="--gc-sections" />
+					<Add option="--plugin-opt=-dont-used-symbol-list=malloc,free,fopen,fread,fwrite,fseek" />
+					<Add option="-M=../../cpu/cd09/output/map.txt" />
+					<Add option="-T../../cpu/cd09/build/ram.ld" />
+					<Add option="--start-group" />
+					<Add option="--whole-archive" />
+					<Add option="../../include_lib/liba/cd09/uboot_driver.a" />
+					<Add option="../../include_lib/liba/cd09/uboot.a" />
+					<Add option="--no-whole-archive" />
+					<Add option="--end-group" />
+				</Linker>
+				<ExtraCommands>
+					<Add before="$compiler $options $includes -D__LD__ -E -P ..\..\cpu\cd09\build\ram_ld.c -o ..\..\cpu\cd09\build\ram.ld" />
+					<Add after="..\..\cpu\cd09\output\download.bat uboot" />
+					<Mode after="always" />
+				</ExtraCommands>
+			</Target>
+		</Build>
+		<Unit filename="../../app/inc/flash_wp.h" />
+		<Unit filename="../../app/inc/uboot.h" />
+		<Unit filename="../../app/inc/user_custom.h" />
+		<Unit filename="../../app/inc/user_uart.h" />
+		<Unit filename="../../app/inc/user_up.h" />
+		<Unit filename="../../app/src/flash_wp.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../app/src/log_config.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../app/src/main.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../app/src/user_up.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../include_lib/driver/common/dec.h" />
+		<Unit filename="../../include_lib/driver/common/printf.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/arch.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/clock.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/crc.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/csfr.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/delay.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/gpio.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/io_imap.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/io_omap.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/irq.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/irq_vec.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/mask_api.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/sfr.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/uart.h" />
+		<Unit filename="../../include_lib/driver/cpu/cd09/wdt.h" />
+		<Unit filename="../../include_lib/driver/device/dev_mg/device.h" />
+		<Unit filename="../../include_lib/driver/device/dev_mg/ioctl_cmds.h" />
+		<Unit filename="../../include_lib/driver/device/norflash/norflash.h" />
+		<Unit filename="../../include_lib/driver/jlfs/jlfs.h" />
+		<Unit filename="../../include_lib/driver/jlup/upgrade.h" />
+		<Unit filename="../../include_lib/system/common/atomic.h" />
+		<Unit filename="../../include_lib/system/common/cpu.h" />
+		<Unit filename="../../include_lib/system/common/debug.h" />
+		<Unit filename="../../include_lib/system/common/typedef.h" />
+		<Unit filename="user_custom.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="user_uart.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Extensions>
+			<lib_finder disable_auto="1" />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

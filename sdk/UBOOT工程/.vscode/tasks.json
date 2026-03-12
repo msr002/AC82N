@@ -1,0 +1,408 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "all",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat all"
+            },
+            "command": "make all -j`nproc`",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+        ,{
+            "label": "clean",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean"
+            },
+            "command": "make clean -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "cd09_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat cd09_uboot"
+            },
+            "command": "make cd09_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br35_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br35_uboot"
+            },
+            "command": "make br35_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "bd49_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat bd49_uboot"
+            },
+            "command": "make bd49_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "bd43_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat bd43_uboot"
+            },
+            "command": "make bd43_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "sh57_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat sh57_uboot"
+            },
+            "command": "make sh57_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "bd45_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat bd45_uboot"
+            },
+            "command": "make bd45_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br60_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br60_uboot"
+            },
+            "command": "make br60_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "bd47_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat bd47_uboot"
+            },
+            "command": "make bd47_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br29_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br29_uboot"
+            },
+            "command": "make br29_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "wl83_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat wl83_uboot"
+            },
+            "command": "make wl83_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br50_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br50_uboot"
+            },
+            "command": "make br50_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "sh58_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat sh58_uboot"
+            },
+            "command": "make sh58_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br28_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br28_uboot"
+            },
+            "command": "make br28_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "mc03_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat mc03_uboot"
+            },
+            "command": "make mc03_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br61_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br61_uboot"
+            },
+            "command": "make br61_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "uc04_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat uc04_uboot"
+            },
+            "command": "make uc04_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br27_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br27_uboot"
+            },
+            "command": "make br27_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br52_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br52_uboot"
+            },
+            "command": "make br52_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "br56_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat br56_uboot"
+            },
+            "command": "make br56_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_cd09_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_cd09_uboot"
+            },
+            "command": "make clean_cd09_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br35_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br35_uboot"
+            },
+            "command": "make clean_br35_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_bd49_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_bd49_uboot"
+            },
+            "command": "make clean_bd49_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_bd43_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_bd43_uboot"
+            },
+            "command": "make clean_bd43_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_sh57_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_sh57_uboot"
+            },
+            "command": "make clean_sh57_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_bd45_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_bd45_uboot"
+            },
+            "command": "make clean_bd45_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br60_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br60_uboot"
+            },
+            "command": "make clean_br60_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_bd47_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_bd47_uboot"
+            },
+            "command": "make clean_bd47_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br29_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br29_uboot"
+            },
+            "command": "make clean_br29_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_wl83_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_wl83_uboot"
+            },
+            "command": "make clean_wl83_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br50_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br50_uboot"
+            },
+            "command": "make clean_br50_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_sh58_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_sh58_uboot"
+            },
+            "command": "make clean_sh58_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br28_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br28_uboot"
+            },
+            "command": "make clean_br28_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_mc03_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_mc03_uboot"
+            },
+            "command": "make clean_mc03_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br61_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br61_uboot"
+            },
+            "command": "make clean_br61_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_uc04_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_uc04_uboot"
+            },
+            "command": "make clean_uc04_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br27_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br27_uboot"
+            },
+            "command": "make clean_br27_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br52_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br52_uboot"
+            },
+            "command": "make clean_br52_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+        ,{
+            "label": "clean_br56_uboot",
+            "type": "shell",
+            "windows": {
+                "command": ".vscode/winmk.bat clean_br56_uboot"
+            },
+            "command": "make clean_br56_uboot -j`nproc`",
+            "problemMatcher": [],
+            "group": "build"
+        }
+    ]
+}
