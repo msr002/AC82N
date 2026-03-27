@@ -291,3 +291,10 @@ const char log_tag_const_i_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_w_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 const char log_tag_const_e_ADC AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
 
+const char log_tag_const_v_UPDATE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_d_UPDATE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_c_UPDATE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(FALSE);
+const char log_tag_const_i_UPDATE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_w_UPDATE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+const char log_tag_const_e_UPDATE AT(.LOG_TAG_CONST) = CONFIG_DEBUG_EN(TRUE);
+

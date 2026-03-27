@@ -57,6 +57,8 @@
 <Add directory="apps/common/ui_platform" />
 <Add directory="apps/common/ui_platform/core" />
 <Add directory="include_lib/ui_platform" />
+<Add directory="include_lib/update" />
+<Add directory="include_lib/update/code_v2" />
 <Add directory="apps/common/device" />
 <Add directory="apps/common/device/usb" />
 <Add directory="apps/common/device/usb/device" />
@@ -76,6 +78,7 @@
 <Add option="cpu/cd09/liba/ump3_dec_lib.a" />
 <Add option="cpu/cd09/liba/ui_platform.a" />
 <Add option="cpu/cd09/liba/lib_speed_pitch.a" />
+<Add option="cpu/cd09/liba/update.a" />
 <Add option="--end-group" />
 <Add option="-Tcpu/cd09/sdk.ld" />
 <Add option="-M=cpu/cd09/tools/sdk.map" />
@@ -175,6 +178,7 @@
 <Unit filename="apps/common/ui_platform/ui_api.h" />
 <Unit filename="apps/common/ui_platform/ui_demo.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/ui_platform/ui_demo.h" />
+<Unit filename="apps/common/update/dual_bank_demo.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/gp_mcu/app_config.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/gp_mcu/app_main.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/gp_mcu/device_config.c"><Option compilerVer="CC"/></Unit>
@@ -323,5 +327,6 @@
 <Unit filename="include_lib/ui_platform/img_typedef.h" />
 <Unit filename="include_lib/ui_platform/jlp_decoder.h" />
 <Unit filename="include_lib/ui_platform/res_file.h" />
+<Unit filename="include_lib/update/code_v2/dual_bank_updata_api.h" />
 </Project>
 </CodeBlocks_project_file>

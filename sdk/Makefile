@@ -139,6 +139,8 @@ INCLUDES := \
 	-Iapps/common/ui_platform \
 	-Iapps/common/ui_platform/core \
 	-Iinclude_lib/ui_platform \
+	-Iinclude_lib/update \
+	-Iinclude_lib/update/code_v2 \
 	-Iapps/common/device \
 	-Iapps/common/device/usb \
 	-Iapps/common/device/usb/device \
@@ -196,6 +198,7 @@ c_SRC_FILES := \
 	apps/common/ui_platform/core/ui_ll.c \
 	apps/common/ui_platform/ui_api.c \
 	apps/common/ui_platform/ui_demo.c \
+	apps/common/update/dual_bank_demo.c \
 	apps/gp_mcu/app_config.c \
 	apps/gp_mcu/app_main.c \
 	apps/gp_mcu/device_config.c \
@@ -276,6 +279,7 @@ LFLAGS := \
 	cpu/cd09/liba/ump3_dec_lib.a \
 	cpu/cd09/liba/ui_platform.a \
 	cpu/cd09/liba/lib_speed_pitch.a \
+	cpu/cd09/liba/update.a \
 	--end-group \
 	-Tcpu/cd09/sdk.ld \
 	-M=cpu/cd09/tools/sdk.map \

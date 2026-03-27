@@ -37,6 +37,8 @@
                 "${workspaceFolder}/apps/common/ui_platform",
                 "${workspaceFolder}/apps/common/ui_platform/core",
                 "${workspaceFolder}/include_lib/ui_platform",
+                "${workspaceFolder}/include_lib/update",
+                "${workspaceFolder}/include_lib/update/code_v2",
                 "${workspaceFolder}/apps/common/device",
                 "${workspaceFolder}/apps/common/device/usb",
                 "${workspaceFolder}/apps/common/device/usb/device",

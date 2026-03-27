@@ -182,6 +182,20 @@
 #define TCFG_AT_CHAR_UART_RX_PORT			IO_PORTC_03
 #define TCFG_AT_CHAR_UART_BAUDRATE  		115200
 
+//*********************************************************************************//
+//                                升级相关配置                                     //
+//*********************************************************************************//
+#define TCFG_DUAL_BANK_ENABLE				DISABLE_THIS_MOUDLE //双备份升级使能
+#define TCFG_DB_UPDATE_PASSIVE_DEMO_EN		DISABLE_THIS_MOUDLE //升级参考demo - 测试时用
+#if TCFG_DUAL_BANK_ENABLE
+#define CONFIG_DB_UPDATE_DATA_GENERATE_EN	ENABLE              //默认生成db_update_data.bin
+#define CONFIG_FLASH_SIZE					4M                  //根据实际使用的flash大小配置 256K 512K 1M 2M ...
+#if TCFG_DB_UPDATE_PASSIVE_DEMO_EN
+#define CONFIG_UPDATA_INFO_ADD				0x39b000            //升级demo中升级文件(db_update_data.bin)存放的位置
+#define CONFIG_UPDATA_INFO_LEN				400K                //升级文件占用空间
+#define CONFIG_UPDATA_INFO_OPT				1
+#endif
+#endif
 
 //*********************************************************************************//
 //                                 配置结束                                        //
