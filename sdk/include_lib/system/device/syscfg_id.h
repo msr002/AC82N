@@ -39,9 +39,7 @@ enum votp_id {
 
 //存储在VM区域,可以重复读写
 enum vm_id {
-    VM_VIR_RTC_TIME = CFG_GROUP_VM,
-    VM_VIR_RTC_ALM,
-    VM_VIR_RTC_CNT,
+    VM_RTC_SYS_TIME = CFG_GROUP_VM,
     VM_PMU_VOLTAGE,
     VM_AVDDR_REF,
     VM_XOSC_HCS,

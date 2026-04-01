@@ -103,6 +103,7 @@
 <Unit filename="apps/common/battery/battery.h" />
 <Unit filename="apps/common/cJSON/cJSON.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/cJSON/cJSON.h" />
+<Unit filename="apps/common/config/lib_power_config.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/debug/debug.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/decode/decode.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/decode/decode.h" />
@@ -258,7 +259,6 @@
 <Unit filename="include_lib/driver/cpu/cd09/asm/power/power_port.h" />
 <Unit filename="include_lib/driver/cpu/cd09/asm/power/power_reset.h" />
 <Unit filename="include_lib/driver/cpu/cd09/asm/power/power_wakeup.h" />
-<Unit filename="include_lib/driver/cpu/cd09/asm/power/rtc.h" />
 <Unit filename="include_lib/driver/cpu/cd09/asm/power_interface.h" />
 <Unit filename="include_lib/driver/cpu/cd09/asm/rdec.h" />
 <Unit filename="include_lib/driver/cpu/cd09/asm/segment_code_lcd_drv.h" />
@@ -284,6 +284,7 @@
 <Unit filename="include_lib/driver/cpu/periph/uart_v2.h" />
 <Unit filename="include_lib/driver/cpu/spi.h" />
 <Unit filename="include_lib/driver/device/gpadc_api.h" />
+<Unit filename="include_lib/driver/device/rtc/rtc_dev.h" />
 <Unit filename="include_lib/driver/device/usb/ch9.h" />
 <Unit filename="include_lib/driver/device/usb/device/custom_hid.h" />
 <Unit filename="include_lib/driver/device/usb/device/descriptor.h" />
