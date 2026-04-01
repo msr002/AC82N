@@ -154,7 +154,6 @@ c_SRC_FILES := \
 	apps/common/at_char/at_char_drv.c \
 	apps/common/battery/battery.c \
 	apps/common/cJSON/cJSON.c \
-	apps/common/config/lib_power_config.c \
 	apps/common/debug/debug.c \
 	apps/common/decode/decode.c \
 	apps/common/decode/voice.c \

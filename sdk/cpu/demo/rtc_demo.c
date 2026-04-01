@@ -44,7 +44,7 @@ void rtc_test_demo_start(void)
     rtc_read_time(&temp);
     printf("rtc_default_sys_time: %d-%d-%d %d:%d:%d\n", temp.year, temp.month, temp.day, temp.hour, temp.min, temp.sec);
 
-    temp.sec += 55;
+    datetime_add_seconds(&temp, 55);
     rtc_alarm_switch(1);
     rtc_write_alarm(&temp);
     rtc_read_alarm(&temp);

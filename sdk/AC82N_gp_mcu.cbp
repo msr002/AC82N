@@ -103,7 +103,6 @@
 <Unit filename="apps/common/battery/battery.h" />
 <Unit filename="apps/common/cJSON/cJSON.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/cJSON/cJSON.h" />
-<Unit filename="apps/common/config/lib_power_config.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/debug/debug.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/decode/decode.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="apps/common/decode/decode.h" />

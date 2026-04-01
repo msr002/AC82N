@@ -110,7 +110,7 @@ void app_main(void)
 {
     bool ret;
     struct sys_event event;
-    log_info("app_main !\n");
+    log_info("app_main!\n");
 
     onchip_device_init();
 

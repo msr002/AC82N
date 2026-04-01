@@ -6,6 +6,7 @@
 #include "asm/hadc.h"
 #include "usb/device/usb_stack.h"
 
+#include "rtc/rtc_dev.h"
 
 #define LOG_TAG_CONST       PMU
 #define LOG_TAG             "[PMU]"
@@ -96,6 +97,7 @@ static void __mask_io_cfg()
 void board_set_soft_poweroff()
 {
     /* audio_off(); */
+    rtc_save_context_to_vm();
 
     u32 gpio_config[6] = {0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff};
     u32 usbio_config = 0x3;
