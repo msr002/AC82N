@@ -31,6 +31,13 @@ const int config_asser          = 1;
  */
 const u32 const_config_sfc_freq = 64000000;
 
+/*
+ 存在校准记录后,上电晶振启动等待时间配置
+  0: 上电时不再确认晶振起振与重新校准
+ >0: 上电时等待时间内(ms)晶振不起振则重新校准
+ */
+const u32 config_xosc_wait_time = 1000;
+
 const int vm_max_page_align_size_config   = TCFG_VM_SIZE * 1024L; //page对齐vm管理空间最大值配置
 const int vm_max_sector_align_size_config = TCFG_VM_SIZE * 1024L; //sector对齐vm管理空间最大值配置
 

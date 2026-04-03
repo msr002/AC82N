@@ -58,7 +58,7 @@
 //*********************************************************************************//
 //                                 iokey 配置                                      //
 //*********************************************************************************//
-#define TCFG_IOKEY_ENABLE					ENABLE_THIS_MOUDLE //是否使能IO按键
+#define TCFG_IOKEY_ENABLE					DISABLE_THIS_MOUDLE //是否使能IO按键
 #define TCFG_IOKEY_0_CONNECT_WAY            ONE_PORT_TO_LOW     //按键一端接低电平一端接IO
 #define TCFG_IOKEY_0_ONE_PORT               IO_PORTA_03         //IO按键端口
 #define TCFG_IOKEY_1_CONNECT_WAY            ONE_PORT_TO_LOW     //按键一端接低电平一端接IO

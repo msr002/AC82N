@@ -54,6 +54,7 @@ typedef struct boot_device_info {
 extern BOOT_INFO boot_info;
 
 //=====================================
+
 struct maskrom_argv {
     void (*pchar)(char);
     void (*exp_hook)(u32 *);
