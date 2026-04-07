@@ -5,6 +5,7 @@
 #include "asm/sfc_norflash_api.h"
 #include "dual_bank_updata_api.h"
 #include "asm/crc16.h"
+#include "boot.h"
 
 #if (TCFG_DUAL_BANK_ENABLE && TCFG_DB_UPDATE_PASSIVE_DEMO_EN)
 extern void wdt_clear(void);
@@ -67,6 +68,8 @@ void dual_bank_test(void)
         data_crc = CRC16_with_initval(tmp_buf, data_len, data_crc);
     }
 
+    //升级前先解除flash写保护
+    norflash_set_write_protect(0, boot_info.vm.vm_saddr);
     ret = dual_bank_passive_update_init(data_crc, area_len, sizeof(tmp_buf), NULL);
     if (ret) {
         printf("err:update_init fail, %x\n", ret);
@@ -102,6 +105,8 @@ _ERR_RET:
     if (file) {
         sdfile_close(file);
     }
+    //升级失败,恢复写保护
+    norflash_set_write_protect(1, boot_info.vm.vm_saddr);
 }
 
 // 使用自校验，速度会比加密数据校验要慢
@@ -125,6 +130,8 @@ void dual_bank_test_2(void)
     /*     data_crc = CRC16_with_initval(tmp_buf, data_len, data_crc); */
     /* } */
 
+    //升级前先解除flash写保护
+    norflash_set_write_protect(0, boot_info.vm.vm_saddr);
     ret = dual_bank_passive_update_init(data_crc, area_len, sizeof(tmp_buf), NULL);
     if (ret) {
         printf("err:update_init fail, %x\n", ret);
@@ -166,6 +173,8 @@ _ERR_RET:
     if (file) {
         sdfile_close(file);
     }
+    //升级失败,恢复写保护
+    norflash_set_write_protect(1, boot_info.vm.vm_saddr);
 }
 
 #endif
