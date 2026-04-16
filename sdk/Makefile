@@ -139,7 +139,6 @@ INCLUDES := \
 	-Iapps/common/device/usb \
 	-Iapps/common/device/usb/device \
 	-Iapps/common/device/usb/host \
-	-IC:/JL/pi32/include/libc \
 	-I$(SYS_INC_DIR) \
 
 

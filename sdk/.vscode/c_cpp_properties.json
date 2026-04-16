@@ -37,7 +37,6 @@
                 "${workspaceFolder}/apps/common/device/usb",
                 "${workspaceFolder}/apps/common/device/usb/device",
                 "${workspaceFolder}/apps/common/device/usb/host",
-                "${workspaceFolder}/C:/JL/pi32/include/libc",
                 "C:/JL/pi32/include/libc"
             ],
             "intelliSenseMode": "clang-x86",

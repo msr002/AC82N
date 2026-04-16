@@ -99,6 +99,8 @@ void onchip_device_init()
 {
     sys_power_init();
 
+    //若使用RTC建议在此进行初始化
+
     adc_init();
 
     devices_init();
@@ -108,7 +110,7 @@ void app_main(void)
 {
     bool ret;
     struct sys_event event;
-    log_info("app_main !\n");
+    log_info("app_main!\n");
 
     onchip_device_init();
 
