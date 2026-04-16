@@ -88,6 +88,11 @@ void boot_info_init(void *_info)
     fast_boot_for_app();
 }
 
+u32 boot_info_get_sfc_base_addr(void)
+{
+    return boot_info.sfc.sfc_base_addr;
+}
+
 void maskrom_init(void)
 {
     struct maskrom_argv argv;
