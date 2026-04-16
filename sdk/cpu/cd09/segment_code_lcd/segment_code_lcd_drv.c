@@ -367,6 +367,7 @@ void segment_code_lcd_disp_update(void)
 			lcd_dat:初始化配置传参
    @return  void
    @note    先初始化之后才能调用其他api
+            如果使用外部晶振,需要再rtc_dev_init后初始化断码屏驱动
 */
 /*----------------------------------------------------------------------------*/
 void segment_code_lcd_init(const struct segment_code_lcd_platform_data *lcd_dat)
@@ -393,9 +394,10 @@ void segment_code_lcd_init(const struct segment_code_lcd_platform_data *lcd_dat)
     if (__this->usr_data->clk == LCD_CLK_SEL_LRC) {
         LCD_CLK_DIV(5);// 200k/(5+1) = 33K
     } else if (__this->usr_data->clk == LCD_CLK_SEL_OSL) {
-        gpio_set_mode(PORTA, PORT_PIN_7 | PORT_PIN_8, PORT_HIGHZ);
-        p33_or_1byte(P3_OSL_CON, BIT(0));
-        p33_or_1byte(P3_OSL_CON, BIT(1));
+        //晶振统一由RTC模块进行初始化
+        /* gpio_set_mode(PORTA, PORT_PIN_7 | PORT_PIN_8, PORT_HIGHZ); */
+        /* p33_or_1byte(P3_OSL_CON, BIT(0)); */
+        /* p33_or_1byte(P3_OSL_CON, BIT(1)); */
     }
     LCD_CLK_EN(1);
 
@@ -407,6 +409,7 @@ void segment_code_lcd_init(const struct segment_code_lcd_platform_data *lcd_dat)
     LCD_BIAS_SEL(__this->usr_data->bias);
     LCD_SET_CHGDUTY(__this->usr_data->chgduty);
     LCD_SET_CHGMODE(__this->usr_data->chgmode);
+    LCD_CHG_CURR(1);
     LCD_DEADBAND_EN(1);
 
     //seg使能
