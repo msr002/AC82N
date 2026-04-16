@@ -131,7 +131,7 @@ static const u8 SCSIInquiryData[] = {
 
 
 #define MSD_BLOCK_NUM       1
-#if TCFG_NANDFLASH_DEV_ENABLE
+#if defined(TCFG_NANDFLASH_DEV_ENABLE) && TCFG_NANDFLASH_DEV_ENABLE
 #undef MSD_BLOCK_NUM
 #define MSD_BLOCK_NUM       16
 #endif
@@ -1091,7 +1091,7 @@ u32 msd_register(const usb_dev usb_id)
         _msd_handle.msd_buf = msd_buf;
         msd_handle = &_msd_handle;
 #endif
-        log_info("msd_handle = %x", msd_handle);
+        log_info("msd_handle = %x", (u32)msd_handle);
 
         msd_handle->ep_out_dmabuffer = usb_alloc_ep_dmabuffer(usb_id, MSD_BULK_EP_OUT, MAXP_SIZE_BULKIN + MAXP_SIZE_BULKOUT);
 

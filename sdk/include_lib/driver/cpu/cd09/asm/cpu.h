@@ -106,7 +106,8 @@ static inline u32 rand32_2()
 void latch_reset(void);
 static inline void cpu_reset(void)
 {
-    latch_reset();
+    system_reboot(RESET_FLAG_NULL);
+    // latch_reset();
 }
 
 #define __asm_csync() \

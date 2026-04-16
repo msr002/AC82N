@@ -18,7 +18,5 @@
 #include "power/power_wakeup.h"
 
 
-#include "power/rtc.h"
-
 #endif
 
