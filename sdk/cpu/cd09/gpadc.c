@@ -131,7 +131,15 @@ u8 get_adc_dma_sample_ch_num(void)
 void adc_dma_config(void)
 {
     u16 sp_rate;
-    SFR(JL_ADC->DMA_CON1, 0, 16, 0); //kst
+
+    local_irq_disable();
+    if (JL_ADC->DMA_CON1 & 0xffff) {
+        SFR(JL_ADC->DMA_CON0, 0, 1, 0); //dma ie
+        while (!(JL_ADC->DMA_CON0 & BIT(15))) {}
+    }
+    SFR(JL_ADC->DMA_CON1, 0, 16, 0); //chl en
+    local_irq_enable();
+
     __this->dma_ch_num = get_adc_dma_sample_ch_num();
 
     if (!__this->dma_ch_num) {
@@ -155,7 +163,7 @@ void adc_dma_config(void)
 
     //sp_rate config
     sp_rate = (__this->dma_ch_num + 1) * (10 + ADC_BIT_SEL * 2) + (19 - __this->dma_ch_num);
-    SFR(JL_ADC->DMA_CON1, 16, 16, sp_rate);
+    SFR(JL_ADC->DMA_CON1, 16, 16, sp_rate * 2);
 
     SFR(JL_ADC->DMA_CON0, 2, 1, 0);  //chl log en
     SFR(JL_ADC->DMA_CON0, 26, 1, 0); //dma priority
