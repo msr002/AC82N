@@ -2,6 +2,7 @@
 #include "app_config.h"
 /* #include "audio.h" */
 #include "gpio.h"
+#include "rtc/rtc_dev.h"
 
 #define LOG_TAG_CONST       PMU
 #define LOG_TAG             "[PMU]"
@@ -10,6 +11,17 @@
 /*用于调试低功耗异常时使用，可开启库的调试信息*/
 const char debug_timeout = 0;           //打印蓝牙和系统分别可进入低功耗的时间(msec)
 const char debug_is_idle = 0;           //打印当前哪些模块处于busy,用于蓝牙已经进入sniff但系统无法进入低功耗的情况，如果usr_timer处于busy则会打印对应的func地址
+#if (TCFG_APP_RTC_EN)
+const bool control_rtc_enable = 1;
+#else
+const bool control_rtc_enable = 0;
+#endif
+
+#if (TCFG_APP_RTC_CLK_SEL == CLK_SEL_LRC)
+const u32 control_rtc_clk_sel = CLK_SEL_LRC;
+#else
+const u32 control_rtc_clk_sel = CLK_SEL_32K;
+#endif
 
 extern void adc_uninit(void);
 void sys_softoff()
