@@ -67,6 +67,13 @@ void app_key_event_handler(struct sys_event *event)
 {
     struct key_event *key = &event->u.key;
     log_info("key_type: %d, key_event: %d, key_value: %d\n", key->type, key->event, key->value);
+
+#if 0
+    //adkey 0 长按抬起关机测试
+    if (key->type == KEY_DRIVER_TYPE_AD && key->event == KEY_EVENT_UP && key->value == 0) {
+        sys_softoff();
+    }
+#endif
 }
 
 void app_msg_event_handler(struct sys_event *event)
@@ -91,15 +98,12 @@ void app_device_event_handler(struct sys_event *event)
     } else if ((int)event->arg == DEVICE_EVENT_FROM_USB_HOST) {
         app_usb_event_handler(event);
     } else {
-
     }
 }
 
 void onchip_device_init()
 {
     sys_power_init();
-
-    //若使用RTC建议在此进行初始化
 
     adc_init();
 
@@ -117,6 +121,11 @@ void app_main(void)
     key_driver_init();
 
     user_usb_otg_init();
+
+    //保证需要唤醒的IO已完成初始化(例如:按键等...)后,才能初始化rtc,避免唤醒IO状态没有配置正确就在RTC内部关机(RTC溢出),导致后续唤醒异常
+    //参考issues: https://gitee.com/Jieli-Tech/AC82N/issues/IJL54W
+    //rtc_init(...)
+    //显示相关初始化可以放到rtc_init之后,避免rtc溢出唤醒看到屏幕亮起
 
     while (1) {
         wdt_clear();

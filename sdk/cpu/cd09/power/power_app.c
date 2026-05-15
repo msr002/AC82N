@@ -23,10 +23,8 @@ const u32 control_rtc_clk_sel = CLK_SEL_LRC;
 const u32 control_rtc_clk_sel = CLK_SEL_32K;
 #endif
 
-extern void adc_uninit(void);
-void sys_softoff()
+void sys_softoff(void)
 {
-    adc_uninit();
     power_set_soft_poweroff();
 }
 

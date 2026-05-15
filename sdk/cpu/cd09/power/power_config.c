@@ -1,10 +1,10 @@
 #include "asm/power_interface.h"
 #include "app_config.h"
 #include "power_api.h"
-/* #include "audio.h" */
 #include "gpio.h"
 #include "asm/hadc.h"
 #include "usb/device/usb_stack.h"
+#include "gpadc_api.h"
 
 #include "rtc/rtc_dev.h"
 
@@ -12,11 +12,7 @@
 #define LOG_TAG             "[PMU]"
 #include "debug.h"
 
-#define P33_IO_WKUP_IOMAP			POWER_WAKEUP_IO
-#define P33_IO_WKUP_EDGE			POWER_WAKEUP_EDGE
-#define P33_IO_LONG_PRESS_RESET	    PINR_DEFAULT_IO
-#define VDDIOM_VOL_CONFIG			TCFG_VDDIOM_LEVEL
-#define FLASH_POWER_GATE_VDDIO      0                   //flash power接vddio时配置为1，内封flash配置为0
+#define FLASH_POWER_GATE_VDDIO      0 //flash power接vddio时配置为1，内封flash配置为0
 
 /**************************************************** power_param *********************************************************/
 const struct low_power_param power_param = {
@@ -24,23 +20,83 @@ const struct low_power_param power_param = {
     .config         = TCFG_LOWPOWER_LOWPOWER_SEL,
     //外接晶振频率
     .btosc_hz       = 24000000,
-    .vddiom_lev     = VDDIOM_VOL_CONFIG,
+    .vddiom_lev     = TCFG_VDDIOM_LEVEL,
     .vddiow_lev     = 0,
     .osc_type       = OSC_TYPE_LRC,
 };
 
 /**************************************************** p33_io_wkup_param *********************************************************/
-const struct p33_io_wkup_config port0 = {
-    .pullup_down_enable = 1,                          //配置I/O 内部上下拉是否使能
-    .filter_enable = 1,
-    .edge       = P33_IO_WKUP_EDGE,                  //唤醒方式选择,可选：上升沿\下降沿
-    .iomap      = P33_IO_WKUP_IOMAP,                    //唤醒口选择
+#if TCFG_ADKEY_ENABLE
+const struct p33_io_wkup_config port1 = {
+#if TCFG_ADKEY_EXTERN_UP_ENABLE
+    .pullup_down_enable = 0,                //配置I/O 内部上下拉是否使能
+#else
+    .pullup_down_enable = 1,                //配置I/O 内部上下拉是否使能
+#endif
+    .filter_enable      = 1,                //滤波使能
+    .edge               = FALLING_EDGE,     //唤醒方式选择,可选：上升沿\下降沿
+    .iomap              = TCFG_ADKEY_PORT,  //唤醒口选择
 };
+#endif
+
+#if TCFG_IOKEY_ENABLE
+#if TCFG_IOKEY_0_ONE_PORT != NO_CONFIG_PORT
+const struct p33_io_wkup_config port2 = {
+    .pullup_down_enable = 1,                //配置I/O 内部上下拉是否使能
+    .filter_enable      = 1,                //滤波使能
+#if (TCFG_IOKEY_0_CONNECT_WAY == ONE_PORT_TO_LOW)
+    .edge               = FALLING_EDGE,     //唤醒方式选择,可选：上升沿\下降沿
+#else
+    .edge               = RISING_EDGE,      //唤醒方式选择,可选：上升沿\下降沿
+#endif
+    .iomap              = TCFG_IOKEY_0_ONE_PORT, //唤醒口选择
+};
+#endif
+
+#if TCFG_IOKEY_1_ONE_PORT != NO_CONFIG_PORT
+const struct p33_io_wkup_config port3 = {
+    .pullup_down_enable = 1,                //配置I/O 内部上下拉是否使能
+    .filter_enable      = 1,                //滤波使能
+#if (TCFG_IOKEY_1_CONNECT_WAY == ONE_PORT_TO_LOW)
+    .edge               = FALLING_EDGE,     //唤醒方式选择,可选：上升沿\下降沿
+#else
+    .edge               = RISING_EDGE,      //唤醒方式选择,可选：上升沿\下降沿
+#endif
+    .iomap              = TCFG_IOKEY_1_ONE_PORT, //唤醒口选择
+};
+#endif
+
+#if TCFG_IOKEY_2_ONE_PORT != NO_CONFIG_PORT
+const struct p33_io_wkup_config port4 = {
+    .pullup_down_enable = 1,                //配置I/O 内部上下拉是否使能
+    .filter_enable      = 1,                //滤波使能
+#if (TCFG_IOKEY_2_CONNECT_WAY == ONE_PORT_TO_LOW)
+    .edge               = FALLING_EDGE,     //唤醒方式选择,可选：上升沿\下降沿
+#else
+    .edge               = RISING_EDGE,      //唤醒方式选择,可选：上升沿\下降沿
+#endif
+    .iomap              = TCFG_IOKEY_2_ONE_PORT, //唤醒口选择
+};
+#endif
+#endif
 
 const struct p33_io_wkup_param wkup_param = {
     .filter = PORT_FLT_4ms,
-#if P33_IO_WKUP_IOMAP != NO_CONFIG_PORT
-    .port[1] = &port0,
+    //port0 被长按复位占用
+#if TCFG_ADKEY_ENABLE
+    .port[1] = &port1,
+#endif
+
+#if TCFG_IOKEY_ENABLE
+#if TCFG_IOKEY_0_ONE_PORT != NO_CONFIG_PORT
+    .port[2] = &port2,
+#endif
+#if TCFG_IOKEY_1_ONE_PORT != NO_CONFIG_PORT
+    .port[3] = &port3,
+#endif
+#if TCFG_IOKEY_2_ONE_PORT != NO_CONFIG_PORT
+    .port[4] = &port4,
+#endif
 #endif
 };
 
@@ -96,7 +152,7 @@ static void __mask_io_cfg()
 
 void board_set_soft_poweroff()
 {
-    /* audio_off(); */
+    adc_uninit();
     rtc_save_context_to_vm();
 
     u32 gpio_config[6] = {0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff};
@@ -104,7 +160,22 @@ void board_set_soft_poweroff()
     /* #define PORT_PROTECT(gpio)	gpio_config[gpio/IO_GROUP_NUM] &= ~BIT(gpio%IO_GROUP_NUM) */
 #define USB_PROTECT(gpio)   usbio_config &= ~BIT(gpio-IO_PORT_DP)
 
-    PORT_PROTECT(P33_IO_WKUP_IOMAP);
+
+#if TCFG_ADKEY_ENABLE
+    PORT_PROTECT(TCFG_ADKEY_PORT);
+#endif
+
+#if TCFG_IOKEY_ENABLE
+#if TCFG_IOKEY_0_ONE_PORT != NO_CONFIG_PORT
+    PORT_PROTECT(TCFG_IOKEY_0_ONE_PORT);
+#endif
+#if TCFG_IOKEY_1_ONE_PORT != NO_CONFIG_PORT
+    PORT_PROTECT(TCFG_IOKEY_1_ONE_PORT);
+#endif
+#if TCFG_IOKEY_2_ONE_PORT != NO_CONFIG_PORT
+    PORT_PROTECT(TCFG_IOKEY_2_ONE_PORT);
+#endif
+#endif
 
     if (is_mclr_en()) {
         PORT_PROTECT(MCLR_PORT);
@@ -152,16 +223,10 @@ void board_set_soft_poweroff()
     if (usbio_config & BIT(1)) {
         gpio_set_mode(PORTUSB, BIT(1), PORT_HIGHZ);
     }
-
-
 }
-
-
 
 void sys_power_init()
 {
-    /* power_config_vdc13_cap(0); */
-    /* power_config_wvdd_lev(WLDO_LEVEL_050V); */
     power_config_flash_pg_vddio(FLASH_POWER_GATE_VDDIO);
     power_config_sf_vddio_keep(VDDIO_KEEP_TYPE_NORMAL);
     power_config_pd_vddio_keep(VDDIO_KEEP_TYPE_NORMAL);
@@ -173,11 +238,4 @@ void sys_power_init()
     power_wakeup_init(&wkup_param);
 
     soff_latch_release();
-
-    /* while (1) { */
-    /* sys_power_down(3000000); */
-    /* } */
-
-    /* printf("\nSOFTOFF\n"); */
-    /* power_set_soft_poweroff(); */
 }

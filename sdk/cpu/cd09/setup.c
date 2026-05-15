@@ -154,11 +154,6 @@ int main(void)
     clock_dump();
 
     power_early_init();
-    /* get_vir_rtc_status(); */
-    /* reset_source_dump(); */
-    /* get_wakeup_source(); */
-
-    /* power_reset_source_dump(); */
 
     //Register debugger interrupt
     request_irq(IRQ_SDTAP_IDX, 2, exception_irq_handler, 0);
