@@ -22,6 +22,26 @@ void rtc_time_test_dump(void)
 
 }
 
+/**
+ * @brief RTC溢出标志，用于记录当前唤醒是否由于RTC溢出产生
+ */
+static u8 rtc_overflow_flag = 0;
+
+/**
+ * @brief RTC溢出时的回调函数
+ * @note  当RTC发生溢出时会调用此函数，用于询问系统是否需要跳过自动关机流程。
+ *        返回值决定RTC模块的行为：
+ *        - 返回0：RTC初始化时检测到溢出会直接调用软关机接口关机(和1.2.4版本一致)
+ *        - 返回1：跳过RTC内部的关机流程，由应用层决定合适的关机时机
+ * @return u32 返回0或1
+ */
+u32 rtc_overflow_callback(void)
+{
+    // 设置溢出标志
+    rtc_overflow_flag = 1;
+    return 1;
+}
+
 void rtc_test_demo_start(void)
 {
     struct sys_time def_sys_time_t = {
@@ -38,7 +58,15 @@ void rtc_test_demo_start(void)
         .cbfun = alm_ring_fun,
     };
 
+    // 设置RTC溢出回调函数为 rtc_overflow_callback,必须在rtc_init前调用才有用。不注册该接口则RTC溢出后内部直接关机
+    rtc_set_overflow_callback(rtc_overflow_callback);
     rtc_init(&rtc_config_t);
+
+    if (rtc_overflow_flag) {
+        //rtc溢出,应用层可关机(不强制在此处调用),亦可不关机
+        sys_softoff();
+    }
+
     printf("---------------\n");
     printf("\nrtc_dev_init\n");
     rtc_read_time(&temp);
