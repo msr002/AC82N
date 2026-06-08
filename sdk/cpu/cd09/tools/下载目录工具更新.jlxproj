@@ -39,7 +39,7 @@ local product_name = "-";
 local dest_dir = cfg.dir;
 
 local req_local_pkgs = {
-	"fwadd", "isddownload", "ufwmaker",
+	"fwadd", "isddownload", "ufwmaker", "flashwp",
 };
 local check_local_prog = {pkgman2, "-b", dest_dir};
 local missing_local_pkgs = {};
@@ -59,7 +59,7 @@ local layout = cfg:vBox{
 	cfg:stButton("查看当前本地软件版本", function ()
 		cfg:runProg{pkgman2, "-b", dest_dir};
 	end),
-	
+
 	cfg:stButton("检查更新", function ()
 		local check_prog = {pkgman2, "-b", dest_dir};
 		for k, v in pairs(req_local_pkgs) do table.insert(check_prog, v) end
@@ -76,3 +76,4 @@ cfg:addKeyInfo("jlxproj.width", "300");
 cfg:addKeyInfo("jlxproj.height", "200");
 
 cfg:setLayout(layout)
+

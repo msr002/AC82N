@@ -1,8 +1,12 @@
 // *INDENT-OFF*
 #include "app_config.h"
 
-if [ -f $1.bin ];
-then rm $1.bin;
+cd cpu/cd09/tools/
+
+echo $PWD
+
+if [ -f app.bin ];
+then rm app.bin;
 fi
 if [ -f data.bin ];
 then rm data.bin;
@@ -10,19 +14,16 @@ fi
 if [ -f data_code.bin ];
 then rm data_code.bin;
 fi
-if [ -f $1.lst ];
-then rm $1.lst;
+if [ -f sdk.lst ];
+then rm sdk.lst;
 fi
 
-${OBJDUMP} -D -address-mask=0x7ffffff -print-dbg $1.elf > $1.lst
-${OBJCOPY} -O binary -j .text $1.elf text.bin
-${OBJCOPY} -O binary -j .data $1.elf data.bin
-${OBJCOPY} -O binary -j .data_code $1.elf data_code.bin
-${OBJDUMP} -section-headers -address-mask=0x7ffffff $1.elf
-${OBJSIZEDUMP} -lite -skip-zero -enable-dbg-info $1.elf | sort -k 1 > symbol_tbl.txt
+${OBJDUMP} -D -address-mask=0x7ffffff -print-dbg sdk.elf > sdk.lst
+${OBJCOPY} -O binary -j .text sdk.elf text.bin
+${OBJCOPY} -O binary -j .data sdk.elf data.bin
+${OBJCOPY} -O binary -j .data_code sdk.elf data_code.bin
 
 cat text.bin data.bin data_code.bin > app.bin
-/opt/utils/strip-ini -i isd_config.ini -o isd_config.ini
-files="app.bin ${CPU}loader.* uboot* isd_config.ini"
-host-client -project ${NICKNAME}$2 -f ${files} $1.elf
 
+./packres -n tone -o tone.cfg ump3_tone -normal
+./isd_download -tonorflash -dev cd09 -boot 0x3f01000 -div8 -wait 300 -uboot uboot.boot -uboot_compress -app app.bin -res F_UNIC.PIX tone.cfg
