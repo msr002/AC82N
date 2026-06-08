@@ -54,7 +54,7 @@ This repository contains SDK release source code and example projects. It must b
 ### 2.1 SoC Series
 
 | Platform | Chip Models | Application Domains |
-|---------|------------|------|---------------------|
+|---------|------------|---------------------|
 | **cd09** | AC822B / AC823B / AC825A / AC826B | High-precision measurement / Low-power products |
 
 > Chip models, datasheets, and schematics are available at: [doc/hardware](https://gitee.com/Jieli-Tech/AC82N/tree/master/doc/%E5%8E%9F%E7%90%86%E5%9B%BE&%E7%A1%AC%E4%BB%B6%E8%B5%84%E6%96%99)
